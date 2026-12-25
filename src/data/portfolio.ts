@@ -1,53 +1,50 @@
 /* ============================================================================
-   PORTFOLIO CONTENT — the only file you need to edit.
+   PORTFOLIO CONTENT: the only file you need to edit.
 
-   Two professional profiles share one site. Edit the matching profile under
-   `profiles.ios` or `profiles.ai`. Shared contact details live in `site`.
+   Two tabs share one page: `profiles.ios` and `profiles.ai`.
 
-   Common tasks:
-   • Switch-tab copy     → edit the profile under `profiles`.
-   • Production apps     → edit that profile's `productionApps` array
-                           (order = display order).
-   • Project cards       → edit the shared `projects` array.
-   • Engineering areas   → edit that profile's `engineeringWork` array
-                           (Architecture, AI, etc.).
-   • Visual panels       → set `visual` to metrics | workflow | none
-                           (or omit when not needed).
-   • New CV              → replace the matching PDF in public/ (keep the
-                           filename, or update `cvFile` on that profile).
+   • First screen        → `hero` in the profile.
+   • Big figures         → `figures`.
+   • Company apps        → `productionApps` (order = display order).
+   • My own projects     → `projects`.
+   • How I use AI        → `withAi`.
+   • New CV              → replace the PDF in public/ (keep the filename, or
+                           update `cvFile` on that profile).
 
    Empty fields ("" or []) are hidden automatically.
    ========================================================================== */
 
 export type RoleId = "ios" | "ai";
 
-export type EngineeringVisual =
-  | {
-      type: "metrics";
-      items: { value: string; label: string }[];
-    }
-  | {
-      type: "workflow";
-      steps: string[];
-      metric?: { value: string; label: string };
-    }
-  | { type: "none" };
+/** A big figure and what a person feels because of it. */
+export interface Figure {
+  /** Small word before the number, e.g. "About". Leave "" to hide. */
+  before: string;
+  value: number;
+  unit: string;
+  what: string;
+  /** One line, in the words of the person using the app. */
+  feels: string;
+}
 
+/** A company app I worked on with a team. */
 export interface ProductionApp {
   name: string;
-  /** One short line on what the app does. */
-  line: string;
-  /** What you built in it, one sentence. Leave "" to hide. */
-  part: string;
-  /** "live" has a store link; "development" is not published yet. */
-  status: "live" | "development";
-  /** Path under public/, e.g. "screenshots/apps/icon.webp". Leave "" to hide. */
-  icon: string;
-  /** Card picture under public/, 1120 x 700, the first frame of the clip. */
+  /** What the app is, one or two words. */
+  kind: string;
+  /** The one thing to remember: a problem I beat. */
+  headline: string;
+  /** Two or three short proof points. Released work of mine only. */
+  points: string[];
+  /** Whose app it is, so that nobody takes it for a product of mine. */
+  team: string;
+  /** Still picture under public/, 1120 x 630, a clear frame of the clip. */
   image: string;
   imageAlt: string;
-  /** Card clip under public/ without its ending. Leave "" for a still picture. */
+  /** Clip under public/ without its ending. Leave "" for a still picture. */
   clip: string;
+  /** Small note on the picture. Leave "" to hide. */
+  clipNote: string;
   /** Leave "" when the app is not in the store. */
   appStoreUrl: string;
 }
@@ -55,9 +52,13 @@ export interface ProductionApp {
 /** Small card: the full story lives in the project's README. */
 export interface Project {
   name: string;
-  /** One short line under the name. */
+  /** What the person using it gets, one sentence. */
   line: string;
-  /** Path under public/, 1120 x 700. */
+  /** The tricky bit and how it is solved. Leave "" to hide. */
+  hard: string;
+  /** Small honest note under the text. Leave "" to hide. */
+  small: string;
+  /** Path under public/, 1120 x 630. */
   image: string;
   /** What the picture shows. */
   imageAlt: string;
@@ -65,32 +66,11 @@ export interface Project {
   clip: string;
   /** Small note on the picture, e.g. "Design preview". Leave "" to hide. */
   clipNote: string;
+  /** Badge beside the name, e.g. "Demo" or "Team project". */
+  badge: string;
   /** Leave "" to hide a link. */
   demoUrl: string;
   githubUrl: string;
-}
-
-export interface EngineeringWork {
-  name: string;
-  /** Small badge, e.g. "Engineering Improvements". Leave "" to hide. */
-  type: string;
-  /** Organization / context line. Leave "" to hide. */
-  organization: string;
-  /** External org URL. Leave "" for plain text. */
-  organizationUrl: string;
-  /** e.g. "Dec 2024 — Present". Leave "" to hide. */
-  timeframe: string;
-  /** Short framing sentence. Leave "" to hide. */
-  description: string;
-  /** Technical highlights — rendered as bullets. Keep short. */
-  contribution: string[];
-  technologies: string[];
-  /** Optional side / below visual. Omit or use type "none" for text-only. */
-  visual?: EngineeringVisual;
-  /** Leave "" to hide a link. */
-  appStoreUrl: string;
-  githubUrl: string;
-  websiteUrl: string;
 }
 
 export interface ExperienceEntry {
@@ -100,8 +80,6 @@ export interface ExperienceEntry {
   organizationUrl: string;
   location: string;
   period: string;
-  /** Small tag: "Professional" | "Community" | "Military service" — free text. */
-  type: string;
   highlights: string[];
 }
 
@@ -117,23 +95,20 @@ export interface RoleOption {
 }
 
 export interface Profile {
-  /** Mono eyebrow / nav role line. */
+  /** Small line above the headline. */
   role: string;
   /** Document <title> suffix. */
   documentTitle: string;
   /** File inside public/ for the Download CV buttons on this tab. */
   cvFile: string;
   hero: {
-    name: string;
+    /** Who I am and why to stay, in one breath. */
     headline: string;
     sub: string;
   };
-  engineeringIntro: string;
-  productionAppsIntro: string;
   productionApps: ProductionApp[];
   /** true puts Side Projects before Production Apps on this tab. */
   sideProjectsFirst: boolean;
-  engineeringWork: EngineeringWork[];
   experience: ExperienceEntry[];
   skills: SkillGroup[];
   about: {
@@ -163,149 +138,171 @@ export const voiceIntro = {
   /** Audio under public/. Leave "" to hide the player. */
   file: "audio/intro.mp3",
   length: "0:42",
-  label: "A short introduction",
+  label: "Hear my story",
   transcript:
     "Open the App Store, and you'll find Shady's work. Mahmoud ElFar Market, with a full iOS performance plan. TAQA Volt, with filters that find the right charging station. And coming next, another app, moving to SwiftUI, screen by screen. Across the work, launches about eight hundred milliseconds faster, and up to eighty percent less network use. But Shady is about people, too. Curious by nature, and part of Mashrou' Siin, a tech community of more than five hundred. And before all that, the army. A first lieutenant, leading about forty people. The uniform is gone. The habit stayed: take a difficult problem, understand it deeply, and make things better.",
 };
 
 /** Tabs shown in the role switcher — order = left → right. */
 export const roleOptions: RoleOption[] = [
-  { id: "ios", label: "iOS Engineer" },
-  { id: "ai", label: "AI Product Engineer" },
+  { id: "ios", label: "iPhone apps" },
+  { id: "ai", label: "AI products" },
 ];
 
 export const defaultRole: RoleId = "ios";
 
+export const figures = {
+  title: "Numbers you can feel.",
+  items: [
+    {
+      before: "About",
+      value: 800,
+      unit: " ms",
+      what: "faster to open",
+      feels: "You tap, and you wait less.",
+    },
+    {
+      before: "Up to",
+      value: 80,
+      unit: "%",
+      what: "less data",
+      feels: "Kinder to your data plan, and to a weak signal.",
+    },
+    {
+      before: "About",
+      value: 10,
+      unit: "%",
+      what: "less code",
+      feels: "Less that can break when something changes.",
+    },
+  ] satisfies Figure[],
+  /** Where the figures come from. They are not about one app. */
+  note: "From my work on company apps at Innovitics, not from one app.",
+};
+
+/** Real screens of the two company apps, beside the headline on wide screens. */
+export const heroPhones = [
+  {
+    clip: "clips/mahmoud-elfar-phone.mp4",
+    image: "screenshots/apps/mahmoud-elfar-phone.webp",
+    alt: "Mahmoud ElFar Market: searching for cheese",
+  },
+  {
+    clip: "clips/taqa-volt-phone.mp4",
+    image: "screenshots/apps/taqa-volt-phone.webp",
+    alt: "TAQA Volt: choosing a charger and a connector",
+  },
+];
+
 const productionApps: ProductionApp[] = [
   {
     name: "Mahmoud ElFar Market",
-    line: "Groceries at the same price as in store, delivered in the slot you choose.",
-    part: "Rebuilt key shopping screens in SwiftUI, including search, product details and deals.",
-    status: "live",
-    icon: "screenshots/apps/mahmoud-elfar-icon.webp",
+    kind: "Groceries",
+    headline: "When a payment fails, the order doesn't have to.",
+    points: [
+      "I built the way back: pick another way to pay before the time runs out.",
+      "Search and the product page are mine too.",
+      "So are sign-up, your profile and your addresses.",
+    ],
+    team: "Company app, team work at Innovitics",
     image: "screenshots/apps/mahmoud-elfar-card.webp",
-    imageAlt: "The shop's home screen and a list of products",
+    imageAlt: "Search results in the app",
     clip: "clips/mahmoud-elfar",
+    clipNote: "",
     appStoreUrl:
       "https://apps.apple.com/eg/app/mahmoud-elfar-market/id1604071032",
   },
   {
     name: "TAQA Volt",
-    line: "Find a charging station for an electric car, see if it is free, and start charging.",
-    // Hidden until the line about this app is confirmed.
-    part: "",
-    status: "live",
-    icon: "screenshots/apps/taqa-volt-icon.webp",
+    kind: "Electric car charging",
+    headline: "Tell it your plug once. It remembers.",
+    points: [
+      "I built the filter that keeps your charger and connector for next time.",
+      "The wallet top-up is mine too: an amount, a saved card, done.",
+      "Adding a car got quicker, with a search for the brand.",
+    ],
+    team: "Company app, team work at Innovitics",
     image: "screenshots/apps/taqa-volt-card.webp",
-    imageAlt: "Charging stations on a map, and a car charging at 50 kW",
+    imageAlt: "Choosing a charger and a connector type in the app",
     clip: "clips/taqa-volt",
+    clipNote: "",
     appStoreUrl: "https://apps.apple.com/eg/app/taqa-volt/id6478912475",
   },
 ];
 
-/** Side projects, shown on both tabs (order = display order). The row fits three. */
+/** My own projects, shown on both tabs (order = display order). */
 export const projectsIntro =
-  "Products I designed and built with AI agents. Demos with fictional data.";
+  "Ideas I wanted to see working. The data in them is made up.";
 
 export const projects: Project[] = [
   {
     name: "Keepside",
-    line: "A tax ledger for freelancers paid in one currency and taxed in another.",
+    line: "You get paid. It tells you how much to keep for tax.",
+    hard: "AI can suggest a number, but it can't save one. Only you can.",
+    small: "",
     image: "screenshots/projects/keepside.webp",
-    imageAlt: "The amount set aside for tax, and one line of a statement to check",
+    imageAlt: "The app asks you to check a number before it is saved",
     clip: "clips/keepside",
-    clipNote: "Design preview",
+    clipNote: "Design preview, not tax advice",
+    badge: "Demo",
     demoUrl: "https://keepside-demo.lessons-brain.workers.dev/",
     githubUrl: "https://github.com/shadyadel90/crossborder-freelancer-ledger",
   },
   {
     name: "Stillwarm",
-    line: "A dispatch desk that moves surplus food to charities, with rules nobody can skip.",
+    line: "Good food left at closing time? One message, and a charity can take it.",
+    hard: "AI writes the first draft. Nothing leaves the kitchen until a person says yes.",
+    small: "",
     image: "screenshots/projects/stillwarm.webp",
-    imageAlt: "Lentil soup ready to approve, and a charity choosing how many portions to take",
+    imageAlt: "Food left on a kitchen table at closing time",
     clip: "clips/stillwarm",
-    clipNote: "Design preview",
+    clipNote: "Design preview, sample data",
+    badge: "Demo",
     demoUrl: "https://stillwarm-demo.lessons-brain.workers.dev/",
     githubUrl: "https://github.com/shadyadel90/food-rescue-dispatch",
   },
+  {
+    name: "Talla",
+    line: "Know what to wear today, from clothes you already have.",
+    hard: "It cleans up your photos on your own device. They never go to an AI service.",
+    small: "",
+    image: "screenshots/projects/talla.webp",
+    imageAlt: "The camera says that a photo of a denim jacket looks good",
+    clip: "clips/talla",
+    clipNote: "Sample clothes",
+    badge: "Personal app",
+    demoUrl: "",
+    githubUrl: "https://github.com/shadyadel90/talla",
+  },
 ];
 
-const architectureWork: EngineeringWork = {
-  name: "Architecture & Performance",
-  type: "",
-  organization: "Innovitics",
-  organizationUrl: "https://www.innovitics.com/en",
-  timeframe: "",
-  description:
-    "Improving architecture, startup performance, and network efficiency in production codebases.",
-  contribution: [
-    "Refactored legacy code toward a more modular architecture.",
+/** How I use AI, three short lines. */
+export const withAi = {
+  title: "AI helps me build. The decisions are mine.",
+  lines: [
+    "I pick the model for the job: a strong one for hard problems, a cheap one for simple ones.",
+    "I read what it writes before it goes anywhere.",
+    "Claude, Codex, Cursor and Gemini, each for what it does best.",
   ],
-  technologies: [],
-  visual: {
-    type: "metrics",
-    items: [
-      { value: "~10%", label: "Smaller codebase" },
-      { value: "~800 ms", label: "Launch-time improvement" },
-      { value: "Up to 80%", label: "Lower network/server usage" },
-    ],
-  },
-  appStoreUrl: "",
-  githubUrl: "",
-  websiteUrl: "",
-};
-
-const aiWork: EngineeringWork = {
-  name: "AI-Assisted Engineering",
-  type: "",
-  organization: "",
-  organizationUrl: "",
-  timeframe: "",
-  description:
-    "Designing a multi-model AI development workflow around modern engineering tools.",
-  contribution: [
-    "Route engineering tasks across models based on capability, context, and cost.",
-    "Reduced AI operating costs by up to 80% through more efficient model usage.",
-  ],
-  technologies: [
-    "Claude",
-    "Codex",
-    "Cursor",
-    "Gemini",
-    "MCP",
-    "Agentic Workflows",
-  ],
-  visual: {
-    type: "workflow",
-    steps: ["Claude", "Opus", "Codex"],
-    metric: {
-      value: "Up to 80%",
-      label: "Lower AI cost",
-    },
-  },
-  appStoreUrl: "",
-  githubUrl: "",
-  websiteUrl: "",
 };
 
 const beyondEngineering = {
   paragraphs: [
-    "My path into software wasn't linear. Before writing production code, I spent three years as a military officer — an experience that taught me how to lead, adapt, and take responsibility when the answer isn't obvious.",
-    "I care a lot about people and communities too. Through Mashrou' Siin and Rafeeq, I work on bringing people together, sharing experience, and helping others move forward in their careers.",
-    "I'm curious by nature. iOS is where I work today, but I'm constantly exploring AI, products, backend systems, and whatever helps me understand how better software gets built.",
-    "For me, engineering is part of a bigger goal: becoming someone who can take difficult problems, understand them deeply, and make things better.",
+    "I didn't start in software. I was an army officer first. It taught me to stay calm and own the result.",
+    "I like people as much as code. At Mashrou' Siin I help others find their next step.",
+    "Give me a hard problem. I'll take it apart, understand it, and make it better.",
   ],
   facts: [
     { label: "Location", value: "Egypt" },
     {
       label: "Education",
-      value: "BSc Computer Science, Kafr El-Shiekh University (2015 — 2019)",
+      value: "BSc Computer Science, Kafr El-Shiekh University (2015 to 2019)",
     },
     {
       label: "Service",
-      value: "First Lieutenant, Egyptian Armed Forces (2019 — 2022)",
+      value: "First Lieutenant, Egyptian Armed Forces (2019 to 2022)",
     },
-    { label: "Community", value: "Community Manager, Mashrou' siin" },
+    { label: "Community", value: "Community Manager, Mashrou' Siin" },
   ],
 };
 
@@ -314,21 +311,15 @@ const beyondEngineering = {
 export const profiles: Record<RoleId, Profile> = {
   /* ============================================================ iOS ==== */
   ios: {
-    role: "Software Engineer · iOS",
-    documentTitle: "Shady Adel — iOS Software Engineer",
+    role: "iOS engineer",
+    documentTitle: "Shady Adel, iOS engineer",
     cvFile: "Shady-Adel-iOS-CV.pdf",
     hero: {
-      name: "Shady Adel",
-      headline: "iOS Software Engineer",
-      sub: "2.5+ years shipping and maintaining production iOS apps with Swift, SwiftUI, and UIKit — focused on architecture, performance, and AI-assisted engineering.",
+      headline: "I'm Shady. I build iPhone apps that open fast and feel easy.",
+      sub: "Groceries, car charging, and paying for both. The hard part is mine, so it isn't yours.",
     },
-    engineeringIntro:
-      "Production applications, engineering improvements, and AI-assisted development from my work at Innovitics.",
-    productionAppsIntro:
-      "Production iOS applications I develop and maintain at Innovitics.",
     productionApps,
     sideProjectsFirst: false,
-    engineeringWork: [architectureWork, aiWork],
     experience: [
       {
         role: "iOS Developer",
@@ -336,12 +327,10 @@ export const profiles: Record<RoleId, Profile> = {
         organizationUrl: "https://www.innovitics.com/en",
         location: "Cairo, Egypt",
         period: "Dec 2024 — Present",
-        type: "Professional",
         highlights: [
-          "Develop and maintain 3+ production iOS applications.",
-          "Improved architecture and performance across production codebases.",
-          "Reduced network/server usage by up to 80%.",
-          "Integrated a multi-model AI-assisted engineering workflow.",
+          "I build and look after 3+ iPhone apps.",
+          "I made them faster and easier to change.",
+          "I brought AI into how we build.",
         ],
       },
       {
@@ -350,11 +339,10 @@ export const profiles: Record<RoleId, Profile> = {
         organizationUrl: "https://m-siin.vercel.app/",
         location: "Egypt",
         period: "Nov 2024 — Present",
-        type: "Community",
         highlights: [
-          "Helped grow the community to 500+ active members across 5+ cities.",
-          "Contributed to 50+ workshops, meetups, and mentoring sessions.",
-          "Supported initiatives reaching 250k+ online views.",
+          "A tech community of 500+ people in 5+ cities. I help run it.",
+          "I helped with 50+ workshops and meetups.",
+          "What we made was seen 250,000+ times.",
         ],
       },
       {
@@ -363,66 +351,37 @@ export const profiles: Record<RoleId, Profile> = {
         organizationUrl: "https://www.mod.gov.eg/ModWebSite/Default.aspx",
         location: "Sidi Barani, Egypt",
         period: "Nov 2019 — Apr 2022",
-        type: "Military service",
         highlights: [
-          "Led approximately 40 personnel under high-pressure conditions.",
-          "Coordinated operations, logistics, timelines, and team execution.",
-          "Mentored and trained team members.",
+          "I led about 40 people, often under pressure.",
+          "I planned the work and made sure it happened on time.",
+          "I trained new people.",
         ],
       },
     ],
     skills: [
-      {
-        category: "Languages & Frameworks",
-        items: ["Swift", "Objective-C", "SwiftUI", "UIKit", "Combine"],
-      },
-      {
-        category: "Architecture & Patterns",
-        items: ["MVVM-C", "VIPER", "SOLID", "Concurrency"],
-      },
-      {
-        category: "Quality & Delivery",
-        items: ["Unit Testing", "UI Testing", "Git", "CI/CD"],
-      },
-      {
-        category: "AI-Assisted Engineering",
-        items: [
-          "Claude",
-          "Codex",
-          "Cursor",
-          "Gemini",
-          "AI-Assisted Development",
-          "Prompt Engineering",
-          "MCP",
-          "Agentic Workflows",
-        ],
-      },
+      { category: "iPhone", items: ["Swift", "SwiftUI", "UIKit", "Combine", "Objective-C"] },
+      { category: "Structure", items: ["MVVM-C", "VIPER", "SOLID", "Concurrency"] },
+      { category: "Testing and shipping", items: ["Unit tests", "UI tests", "Git", "CI/CD"] },
+      { category: "AI", items: ["Claude", "Codex", "Cursor", "Gemini", "MCP", "Agents"] },
     ],
     about: beyondEngineering,
     contact: {
       heading: "Let's talk.",
-      blurb:
-        "Open to discussing iOS engineering, production software, and AI-assisted development opportunities.",
+      blurb: "Have an app, an idea or a job in mind? Write to me.",
     },
   },
 
   /* ============================================== AI Product Engineer ==== */
   ai: {
-    role: "AI Product Engineer",
-    documentTitle: "Shady Adel — AI Product Engineer",
+    role: "AI product engineer",
+    documentTitle: "Shady Adel, AI product engineer",
     cvFile: "Shady-Adel-AI-Product-Engineer-CV.pdf",
     hero: {
-      name: "Shady Adel",
-      headline: "AI Product Engineer",
-      sub: "2.5+ years building production software and AI-assisted engineering workflows — focused on architecture, performance, and shipping customer-facing products.",
+      headline: "I'm Shady. I turn ideas into working products, with AI beside me.",
+      sub: "I plan it, design it and build it. AI does the heavy lifting, and I check the work.",
     },
-    engineeringIntro:
-      "Production applications, engineering improvements, and AI-assisted development from my work at Innovitics.",
-    productionAppsIntro:
-      "Production applications I develop and maintain at Innovitics.",
     productionApps,
     sideProjectsFirst: true,
-    engineeringWork: [architectureWork, aiWork],
     experience: [
       {
         role: "iOS Developer",
@@ -430,12 +389,10 @@ export const profiles: Record<RoleId, Profile> = {
         organizationUrl: "https://www.innovitics.com/en",
         location: "Cairo, Egypt",
         period: "Dec 2024 — Present",
-        type: "Professional",
         highlights: [
-          "Develop and maintain 3+ production applications.",
-          "Improved architecture and performance across production codebases.",
-          "Reduced network/server usage by up to 80%.",
-          "Designed and integrated a multi-model AI-assisted engineering workflow.",
+          "I build and look after 3+ iPhone apps.",
+          "I made them faster and easier to change.",
+          "I brought AI into how we build.",
         ],
       },
       {
@@ -444,11 +401,10 @@ export const profiles: Record<RoleId, Profile> = {
         organizationUrl: "https://m-siin.vercel.app/",
         location: "Egypt",
         period: "Nov 2024 — Present",
-        type: "Community",
         highlights: [
-          "Helped grow the community to 500+ active members across 5+ cities.",
-          "Contributed to 50+ workshops, meetups, and mentoring sessions.",
-          "Supported initiatives reaching 250k+ online views.",
+          "A tech community of 500+ people in 5+ cities. I help run it.",
+          "I helped with 50+ workshops and meetups.",
+          "What we made was seen 250,000+ times.",
         ],
       },
       {
@@ -457,53 +413,23 @@ export const profiles: Record<RoleId, Profile> = {
         organizationUrl: "https://www.mod.gov.eg/ModWebSite/Default.aspx",
         location: "Sidi Barani, Egypt",
         period: "Nov 2019 — Apr 2022",
-        type: "Military service",
         highlights: [
-          "Led approximately 40 personnel under high-pressure conditions.",
-          "Coordinated operations, logistics, timelines, and team execution.",
-          "Mentored and trained team members.",
+          "I led about 40 people, often under pressure.",
+          "I planned the work and made sure it happened on time.",
+          "I trained new people.",
         ],
       },
     ],
     skills: [
-      {
-        category: "AI & Developer Productivity",
-        items: [
-          "Claude",
-          "Codex",
-          "Cursor",
-          "Gemini",
-          "AI-Assisted Development",
-          "Prompt Engineering",
-        ],
-      },
-      {
-        category: "AI Systems",
-        items: ["MCP", "Agentic Workflows"],
-      },
-      {
-        category: "Languages & Mobile",
-        items: ["Swift", "Objective-C", "SwiftUI", "UIKit", "Combine"],
-      },
-      {
-        category: "Engineering",
-        items: [
-          "MVVM-C",
-          "VIPER",
-          "SOLID",
-          "Concurrency",
-          "Unit Testing",
-          "UI Testing",
-          "Git",
-          "CI/CD",
-        ],
-      },
+      { category: "iPhone", items: ["Swift", "SwiftUI", "UIKit", "Combine", "Objective-C"] },
+      { category: "Structure", items: ["MVVM-C", "VIPER", "SOLID", "Concurrency"] },
+      { category: "Testing and shipping", items: ["Unit tests", "UI tests", "Git", "CI/CD"] },
+      { category: "AI", items: ["Claude", "Codex", "Cursor", "Gemini", "MCP", "Agents"] },
     ],
     about: beyondEngineering,
     contact: {
       heading: "Let's talk.",
-      blurb:
-        "Open to discussing AI-assisted development, production software, and product engineering opportunities.",
+      blurb: "Have an app, an idea or a job in mind? Write to me.",
     },
   },
 };

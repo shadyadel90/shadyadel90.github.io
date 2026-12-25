@@ -1,9 +1,9 @@
 import { RoleProvider, useRole } from "./context/RoleContext";
 import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
-import { Projects } from "./components/Projects";
+import { Figures } from "./components/Figures";
+import { Work } from "./components/Work";
 import { Experience } from "./components/Experience";
-import { Skills } from "./components/Skills";
 import { About } from "./components/About";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
@@ -16,9 +16,9 @@ function Portfolio() {
       <Nav />
       <main key={roleId}>
         <Hero />
-        <Projects />
+        <Figures />
+        <Work />
         <Experience />
-        <Skills />
         <About />
         <Contact />
       </main>

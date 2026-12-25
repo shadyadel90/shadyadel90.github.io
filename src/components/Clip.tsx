@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "../lib/asset";
+import { useMotionAllowed } from "../lib/motion";
 import { SOUND_EVENT, announceSound } from "../lib/sound";
 import { SoundOff, SoundOn } from "./icons";
 
@@ -21,19 +22,8 @@ interface ClipProps {
  */
 export function Clip({ clip, image, imageAlt, name, note = "" }: ClipProps) {
   const video = useRef<HTMLVideoElement>(null);
-  const [allowed, setAllowed] = useState(false);
+  const allowed = useMotionAllowed() && clip !== "";
   const [sound, setSound] = useState(false);
-
-  useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const saveData =
-      (navigator as Navigator & { connection?: { saveData?: boolean } })
-        .connection?.saveData === true;
-    const update = () => setAllowed(clip !== "" && !motion.matches && !saveData);
-    update();
-    motion.addEventListener("change", update);
-    return () => motion.removeEventListener("change", update);
-  }, [clip]);
 
   useEffect(() => {
     const el = video.current;
@@ -77,7 +67,7 @@ export function Clip({ clip, image, imageAlt, name, note = "" }: ClipProps) {
   };
 
   return (
-    <div className="relative aspect-[8/5] w-full overflow-hidden border-b border-line">
+    <div className="clip">
       {allowed ? (
         <video
           ref={video}
@@ -87,7 +77,7 @@ export function Clip({ clip, image, imageAlt, name, note = "" }: ClipProps) {
           preload="none"
           poster={asset(image)}
           aria-label={imageAlt}
-          className="h-full w-full object-cover"
+          className="clip-media"
         >
           <source
             src={asset(`${clip}-small.mp4`)}
@@ -101,13 +91,13 @@ export function Clip({ clip, image, imageAlt, name, note = "" }: ClipProps) {
           src={asset(image)}
           alt={imageAlt}
           width={1120}
-          height={700}
+          height={630}
           loading="lazy"
-          className="h-full w-full object-cover"
+          className="clip-media"
         />
       )}
       {note !== "" && (
-        <span className="absolute bottom-3 left-3 rounded-md bg-bg/70 px-2.5 py-1 text-xs text-text">
+        <span className="clip-note">
           {note}
         </span>
       )}
@@ -117,15 +107,9 @@ export function Clip({ clip, image, imageAlt, name, note = "" }: ClipProps) {
           onClick={toggleSound}
           aria-pressed={sound}
           aria-label={`${sound ? "Turn music off" : "Turn music on"}: ${name}`}
-          className="absolute right-2 bottom-2 grid h-11 w-11 place-items-center rounded-full text-text"
+          className="clip-sound"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-bg/70 transition-colors hover:bg-bg">
-            {sound ? (
-              <SoundOn className="h-4 w-4" />
-            ) : (
-              <SoundOff className="h-4 w-4" />
-            )}
-          </span>
+          {sound ? <SoundOn className="icon-m" /> : <SoundOff className="icon-m" />}
         </button>
       )}
     </div>
