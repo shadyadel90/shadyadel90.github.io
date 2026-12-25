@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { site } from "../data/portfolio";
-import { useRole } from "../context/RoleContext";
-import { asset } from "../lib/asset";
-import { ArrowDown } from "./icons";
+import { CvLinks } from "./CvLinks";
 
 const links = [
   { label: "Work", href: "#work" },
@@ -13,7 +11,6 @@ const links = [
 ];
 
 export function Nav() {
-  const { profile } = useRole();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -36,10 +33,7 @@ export function Nav() {
                 {link.label}
               </a>
             ))}
-            <a href={asset(profile.cvFile)} download={profile.cvFile} className="link">
-              Download CV
-              <ArrowDown className="icon-s" />
-            </a>
+            <CvLinks lead="CV" />
           </div>
           <button
             type="button"

@@ -1,69 +1,59 @@
 import { useEffect, useRef, useState } from "react";
 import { voiceIntro } from "../data/portfolio";
-import { asset } from "../lib/asset";
-import { SOUND_EVENT, announceSound } from "../lib/sound";
-import { Pause, Play } from "./icons";
+import { useVoice } from "../lib/voice";
+import { Close, Pause, Play } from "./icons";
 
-/** A narrator introduces Shady (synthetic voice, and the page says so). */
+function PlayButton() {
+  const { playing, toggle } = useVoice();
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={playing ? "Pause the introduction" : "Play the introduction"}
+      className="voice-play"
+    >
+      {playing ? <Pause className="icon-m" /> : <Play className="icon-m" />}
+    </button>
+  );
+}
+
+function Track() {
+  const { progress } = useVoice();
+  return (
+    <div className="voice-track" aria-hidden="true">
+      <span style={{ transform: `scaleX(${progress})` }} />
+    </div>
+  );
+}
+
+/** A narrator introduces Shady (computer made voice, and the page says so). */
 export function VoiceIntro() {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const row = useRef<HTMLDivElement>(null);
+  const { open, close } = useVoice();
+  const [away, setAway] = useState(false);
 
   useEffect(() => {
-    const onSound = (event: Event) => {
-      if ((event as CustomEvent<unknown>).detail !== audio.current) {
-        audio.current?.pause();
-      }
-    };
-    window.addEventListener(SOUND_EVENT, onSound);
-    return () => window.removeEventListener(SOUND_EVENT, onSound);
+    const el = row.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting), {
+      rootMargin: "-64px 0px 0px 0px", // the top bar covers this much
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   if (voiceIntro.file === "") return null;
 
-  const toggle = () => {
-    const el = audio.current;
-    if (!el) return;
-    if (playing) {
-      el.pause();
-      return;
-    }
-    announceSound(el);
-    el.play().catch(() => undefined);
-  };
-
   return (
     <div className="voice">
-      <audio
-        ref={audio}
-        src={asset(voiceIntro.file)}
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setProgress(0)}
-        onTimeUpdate={(event) => {
-          const { currentTime, duration } = event.currentTarget;
-          if (duration > 0) setProgress(currentTime / duration);
-        }}
-      />
-      <div className="voice-row">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={playing ? "Pause the introduction" : "Play the introduction"}
-          className="voice-play"
-        >
-          {playing ? <Pause className="icon-m" /> : <Play className="icon-m" />}
-        </button>
+      <div className="voice-row" ref={row}>
+        <PlayButton />
         <div>
           <p className="voice-label">
             {voiceIntro.label}
             <span className="quiet"> · {voiceIntro.length}</span>
           </p>
-          <div className="voice-track" aria-hidden="true">
-            <span style={{ transform: `scaleX(${progress})` }} />
-          </div>
+          <Track />
         </div>
       </div>
       {voiceIntro.transcript !== "" && (
@@ -72,6 +62,18 @@ export function VoiceIntro() {
           <p>{voiceIntro.transcript}</p>
           <p className="small">The voice is computer made.</p>
         </details>
+      )}
+      {open && away && (
+        <div className="voice-dock" role="region" aria-label="My story">
+          <PlayButton />
+          <div>
+            <p className="voice-label">{voiceIntro.label}</p>
+            <Track />
+          </div>
+          <button type="button" onClick={close} aria-label="Stop my story" className="voice-close">
+            <Close className="icon-m" />
+          </button>
+        </div>
       )}
     </div>
   );

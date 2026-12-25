@@ -1,10 +1,8 @@
-import { useRole } from "../context/RoleContext";
+import { profile } from "../data/portfolio";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 export function About() {
-  const { profile } = useRole();
-
   return (
     <Section id="about" title="A bit about me">
       <Reveal>
@@ -19,12 +17,6 @@ export function About() {
               <div key={fact.label}>
                 <dt>{fact.label}</dt>
                 <dd>{fact.value}</dd>
-              </div>
-            ))}
-            {profile.skills.map((group) => (
-              <div key={group.category}>
-                <dt>{group.category}</dt>
-                <dd>{group.items.join(", ")}</dd>
               </div>
             ))}
           </dl>

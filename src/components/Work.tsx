@@ -1,11 +1,11 @@
 import {
+  profile,
   projects,
   projectsIntro,
   withAi,
   type ProductionApp,
   type Project,
 } from "../data/portfolio";
-import { useRole } from "../context/RoleContext";
 import { Clip } from "./Clip";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -35,6 +35,8 @@ function AppFeature({ app }: { app: ProductionApp }) {
         clip={app.clip}
         image={app.image}
         imageAlt={app.imageAlt}
+        wideClip={app.wideClip}
+        wideImage={app.wideImage}
         name={app.name}
         note={app.clipNote}
       />
@@ -59,11 +61,10 @@ function AppFeature({ app }: { app: ProductionApp }) {
 }
 
 function CompanyApps() {
-  const { profile } = useRole();
   if (profile.productionApps.length === 0) return null;
 
   return (
-    <Section id="work" title="Apps I work on">
+    <Section id="work" title="Apps I work on" className="wrap">
       <div className="features">
         {profile.productionApps.map((app) => (
           <Reveal key={app.name}>
@@ -85,17 +86,20 @@ function ProjectItem({ project }: { project: Project }) {
         name={project.name}
         note={project.clipNote}
       />
-      <p className="eyebrow">
-        {project.name}
-        <span className="quiet"> · {project.badge}</span>
-      </p>
-      <h3 className="project-line">{project.line}</h3>
-      {project.hard !== "" && <p className="body">{project.hard}</p>}
-      {project.small !== "" && <p className="small">{project.small}</p>}
-      <p className="meta">
-        <Out href={project.demoUrl} label="Demo" name={project.name} />
-        <Out href={project.githubUrl} label="GitHub" name={project.name} />
-      </p>
+      <div>
+        <p className="eyebrow">
+          {project.name}
+          <span className="quiet"> · {project.badge}</span>
+        </p>
+        <h3 className="project-line">{project.line}</h3>
+        {project.hard !== "" && <p className="body">{project.hard}</p>}
+        {project.small !== "" && <p className="small">{project.small}</p>}
+        {project.clipNote !== "" && <p className="small project-note">{project.clipNote}</p>}
+        <p className="meta">
+          <Out href={project.demoUrl} label="Demo" name={project.name} />
+          <Out href={project.githubUrl} label="GitHub" name={project.name} />
+        </p>
+      </div>
     </article>
   );
 }
@@ -104,10 +108,15 @@ function OwnProjects() {
   if (projects.length === 0) return null;
 
   return (
-    <Section id="projects" title="Things I build outside work" intro={projectsIntro}>
+    <Section
+      id="projects"
+      title="Things I build outside work"
+      intro={projectsIntro}
+      className="wrap"
+    >
       <div className="projects">
         {projects.map((project) => (
-          <Reveal key={project.name}>
+          <Reveal key={project.name} className="projects-item">
             <ProjectItem project={project} />
           </Reveal>
         ))}
@@ -118,7 +127,7 @@ function OwnProjects() {
 
 function WithAi() {
   return (
-    <Section id="ai" title={withAi.title}>
+    <Section id="ai" title={withAi.title} className="with-ai wrap">
       <Reveal>
         <ul className="three">
           {withAi.lines.map((line) => (
@@ -132,16 +141,9 @@ function WithAi() {
   );
 }
 
+/** The company apps first, then my own projects. */
 export function Work() {
-  const { profile } = useRole();
-
-  return profile.sideProjectsFirst ? (
-    <>
-      <OwnProjects />
-      <WithAi />
-      <CompanyApps />
-    </>
-  ) : (
+  return (
     <>
       <CompanyApps />
       <OwnProjects />

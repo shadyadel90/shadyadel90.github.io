@@ -1,10 +1,8 @@
-import { useRole } from "../context/RoleContext";
+import { profile } from "../data/portfolio";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 export function Experience() {
-  const { profile } = useRole();
-
   return (
     <Section id="experience" title="Where I've worked">
       <div className="jobs">
@@ -12,9 +10,8 @@ export function Experience() {
           <Reveal key={`${entry.organization}-${entry.role}`}>
             <article className="job">
               <p className="job-when">
-                {entry.period.replace(" — ", " to ")}
-                <br />
-                {entry.location}
+                <span>{entry.period.replace(" — ", " to ")}</span>
+                <span>{entry.location}</span>
               </p>
               <div>
                 <h3 className="job-title">

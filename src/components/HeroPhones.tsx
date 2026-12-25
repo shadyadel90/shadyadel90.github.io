@@ -1,56 +1,65 @@
-import { useEffect, useRef } from "react";
 import { heroPhones } from "../data/portfolio";
 import { asset } from "../lib/asset";
-import { useMotionAllowed } from "../lib/motion";
+import { useFilms } from "../lib/films";
+import { useClip } from "../lib/useClip";
+import { Pause, Play } from "./icons";
 
 type HeroPhone = (typeof heroPhones)[number];
 
-/** One real app screen in a plain phone. Silent, and only moves while it is on screen. */
+/** One real app screen in a plain phone, silent. */
 function Phone({ phone }: { phone: HeroPhone }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const allowed = useMotionAllowed();
-
-  useEffect(() => {
-    const el = video.current;
-    if (!allowed || !el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) el.play().catch(() => undefined);
-        else el.pause();
-      },
-      { threshold: 0.3 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [allowed]);
+  const { box, boxEvents, attach, events, showing, waiting, toggle } = useClip();
+  const { auto } = useFilms();
 
   return (
-    <div className="phone">
-      {allowed ? (
+    <figure className="phone-item">
+      <div className="phone" ref={box} {...boxEvents}>
+        <img src={asset(phone.image)} alt={phone.alt} width={720} height={1566} loading="lazy" />
         <video
-          ref={video}
+          ref={attach}
           src={asset(phone.clip)}
-          poster={asset(phone.image)}
           muted
           loop
           playsInline
           preload="none"
-          aria-label={phone.alt}
+          aria-hidden="true"
+          className={showing ? "is-on" : ""}
+          {...events}
         />
-      ) : (
-        <img src={asset(phone.image)} alt={phone.alt} width={400} height={872} loading="lazy" />
-      )}
-    </div>
+        {waiting && auto && (
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={`Play the screens: ${phone.name}`}
+            className="clip-start"
+          >
+            <Play className="icon-l" />
+          </button>
+        )}
+      </div>
+      <figcaption>{phone.name}</figcaption>
+    </figure>
   );
 }
 
-/** Two real screens beside the headline. Hidden on small screens, where they load nothing. */
+/**
+ * Two real screens beside the headline, hidden on small screens, where they load nothing.
+ * The button under them is for every film on the page.
+ */
 export function HeroPhones() {
+  const { auto, setAuto } = useFilms();
+
   return (
     <div className="phones">
-      {heroPhones.map((phone) => (
-        <Phone key={phone.clip} phone={phone} />
-      ))}
+      <div className="phones-pair">
+        {heroPhones.map((phone) => (
+          <Phone key={phone.clip} phone={phone} />
+        ))}
+      </div>
+      <button type="button" onClick={() => setAuto(!auto)} className="play-all">
+        {auto ? <Pause className="icon-m" /> : <Play className="icon-m" />}
+        {auto ? "Pause films" : "Play films"}
+      </button>
     </div>
   );
 }

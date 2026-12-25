@@ -1,20 +1,16 @@
 /* ============================================================================
    PORTFOLIO CONTENT: the only file you need to edit.
 
-   Two tabs share one page: `profiles.ios` and `profiles.ai`.
-
-   • First screen        → `hero` in the profile.
+   • First screen        → `hero` in `profile`.
    • Big figures         → `figures`.
    • Company apps        → `productionApps` (order = display order).
    • My own projects     → `projects`.
    • How I use AI        → `withAi`.
    • New CV              → replace the PDF in public/ (keep the filename, or
-                           update `cvFile` on that profile).
+                           update it in `cvs`).
 
    Empty fields ("" or []) are hidden automatically.
    ========================================================================== */
-
-export type RoleId = "ios" | "ai";
 
 /** A big figure and what a person feels because of it. */
 export interface Figure {
@@ -40,9 +36,13 @@ export interface ProductionApp {
   team: string;
   /** Still picture under public/, 1120 x 630, a clear frame of the clip. */
   image: string;
+  /** The same for wide screens: nearly square, with the phone large. */
+  wideImage: string;
   imageAlt: string;
   /** Clip under public/ without its ending. Leave "" for a still picture. */
   clip: string;
+  /** Its nearly square cut for wide screens, with the ending. */
+  wideClip: string;
   /** Small note on the picture. Leave "" to hide. */
   clipNote: string;
   /** Leave "" when the app is not in the store. */
@@ -88,27 +88,15 @@ export interface SkillGroup {
   items: string[];
 }
 
-export interface RoleOption {
-  id: RoleId;
-  /** Short label shown in the switcher. */
-  label: string;
-}
-
 export interface Profile {
   /** Small line above the headline. */
   role: string;
-  /** Document <title> suffix. */
-  documentTitle: string;
-  /** File inside public/ for the Download CV buttons on this tab. */
-  cvFile: string;
   hero: {
     /** Who I am and why to stay, in one breath. */
     headline: string;
     sub: string;
   };
   productionApps: ProductionApp[];
-  /** true puts Side Projects before Production Apps on this tab. */
-  sideProjectsFirst: boolean;
   experience: ExperienceEntry[];
   skills: SkillGroup[];
   about: {
@@ -143,13 +131,11 @@ export const voiceIntro = {
     "Open the App Store, and you'll find Shady's work. Mahmoud ElFar Market, with a full iOS performance plan. TAQA Volt, with filters that find the right charging station. And coming next, another app, moving to SwiftUI, screen by screen. Across the work, launches about eight hundred milliseconds faster, and up to eighty percent less network use. But Shady is about people, too. Curious by nature, and part of Mashrou' Siin, a tech community of more than five hundred. And before all that, the army. A first lieutenant, leading about forty people. The uniform is gone. The habit stayed: take a difficult problem, understand it deeply, and make things better.",
 };
 
-/** Tabs shown in the role switcher — order = left → right. */
-export const roleOptions: RoleOption[] = [
-  { id: "ios", label: "iPhone apps" },
-  { id: "ai", label: "AI products" },
+/** The two CVs, each one press away. `file` is inside public/. */
+export const cvs = [
+  { label: "iOS engineer", file: "Shady-Adel-iOS-CV.pdf" },
+  { label: "AI product", file: "Shady-Adel-AI-Product-Engineer-CV.pdf" },
 ];
-
-export const defaultRole: RoleId = "ios";
 
 export const figures = {
   title: "Numbers you can feel.",
@@ -185,12 +171,14 @@ export const heroPhones = [
   {
     clip: "clips/mahmoud-elfar-phone.mp4",
     image: "screenshots/apps/mahmoud-elfar-phone.webp",
+    name: "Mahmoud ElFar Market",
     alt: "Mahmoud ElFar Market: searching for cheese",
   },
   {
     clip: "clips/taqa-volt-phone.mp4",
     image: "screenshots/apps/taqa-volt-phone.webp",
-    alt: "TAQA Volt: choosing a charger and a connector",
+    name: "TAQA Volt",
+    alt: "TAQA Volt: finding a charger that fits the car",
   },
 ];
 
@@ -206,6 +194,8 @@ const productionApps: ProductionApp[] = [
     ],
     team: "Company app, team work at Innovitics",
     image: "screenshots/apps/mahmoud-elfar-card.webp",
+    wideImage: "screenshots/apps/mahmoud-elfar-scene.webp",
+    wideClip: "clips/mahmoud-elfar-scene.mp4",
     imageAlt: "Search results in the app",
     clip: "clips/mahmoud-elfar",
     clipNote: "",
@@ -223,6 +213,8 @@ const productionApps: ProductionApp[] = [
     ],
     team: "Company app, team work at Innovitics",
     image: "screenshots/apps/taqa-volt-card.webp",
+    wideImage: "screenshots/apps/taqa-volt-scene.webp",
+    wideClip: "clips/taqa-volt-scene.mp4",
     imageAlt: "Choosing a charger and a connector type in the app",
     clip: "clips/taqa-volt",
     clipNote: "",
@@ -230,7 +222,7 @@ const productionApps: ProductionApp[] = [
   },
 ];
 
-/** My own projects, shown on both tabs (order = display order). */
+/** My own projects (order = display order). */
 export const projectsIntro =
   "Ideas I wanted to see working. The data in them is made up.";
 
@@ -285,6 +277,7 @@ export const projects: Project[] = [
     clipNote: "Design preview, sample data",
     badge: "Team project",
     demoUrl: "",
+    // Add the repository link once it is public.
     githubUrl: "",
   },
 ];
@@ -319,130 +312,62 @@ const beyondEngineering = {
   ],
 };
 
-/* -------------------------------------------------------------- profiles -- */
+/* ------------------------------------------------------------- the page -- */
 
-export const profiles: Record<RoleId, Profile> = {
-  /* ============================================================ iOS ==== */
-  ios: {
-    role: "iOS engineer",
-    documentTitle: "Shady Adel, iOS engineer",
-    cvFile: "Shady-Adel-iOS-CV.pdf",
-    hero: {
-      headline: "I'm Shady. I build iPhone apps that open fast and feel easy.",
-      sub: "Groceries, car charging, and paying for both. The hard part is mine, so it isn't yours.",
-    },
-    productionApps,
-    sideProjectsFirst: false,
-    experience: [
-      {
-        role: "iOS Developer",
-        organization: "Innovitics",
-        organizationUrl: "https://www.innovitics.com/en",
-        location: "Cairo, Egypt",
-        period: "Dec 2024 — Present",
-        highlights: [
-          "I build and look after 3+ iPhone apps.",
-          "I made them faster and easier to change.",
-          "I brought AI into how we build.",
-        ],
-      },
-      {
-        role: "Community Manager",
-        organization: "Mashrou' Siin",
-        organizationUrl: "https://m-siin.vercel.app/",
-        location: "Egypt",
-        period: "Nov 2024 — Present",
-        highlights: [
-          "A tech community of 500+ people in 5+ cities. I help run it.",
-          "I helped with 50+ workshops and meetups.",
-          "What we made was seen 250,000+ times.",
-        ],
-      },
-      {
-        role: "First Lieutenant",
-        organization: "Egyptian Armed Forces",
-        organizationUrl: "https://www.mod.gov.eg/ModWebSite/Default.aspx",
-        location: "Sidi Barani, Egypt",
-        period: "Nov 2019 — Apr 2022",
-        highlights: [
-          "I led about 40 people, often under pressure.",
-          "I planned the work and made sure it happened on time.",
-          "I trained new people.",
-        ],
-      },
-    ],
-    skills: [
-      { category: "iPhone", items: ["Swift", "SwiftUI", "UIKit", "Combine", "Objective-C"] },
-      { category: "Structure", items: ["MVVM-C", "VIPER", "SOLID", "Concurrency"] },
-      { category: "Testing and shipping", items: ["Unit tests", "UI tests", "Git", "CI/CD"] },
-      { category: "AI", items: ["Claude", "Codex", "Cursor", "Gemini", "MCP", "Agents"] },
-    ],
-    about: beyondEngineering,
-    contact: {
-      heading: "Let's talk.",
-      blurb: "Have an app, an idea or a job in mind? Write to me.",
-    },
+export const profile: Profile = {
+  role: "iOS engineer",
+  hero: {
+    headline: "I'm Shady. I build iPhone apps, and AI products of my own.",
+    sub: "Fast to open, easy to use. The hard part is mine, so it isn't yours.",
   },
-
-  /* ============================================== AI Product Engineer ==== */
-  ai: {
-    role: "AI product engineer",
-    documentTitle: "Shady Adel, AI product engineer",
-    cvFile: "Shady-Adel-AI-Product-Engineer-CV.pdf",
-    hero: {
-      headline: "I'm Shady. I turn ideas into working products, with AI beside me.",
-      sub: "I plan it, design it and build it. AI does the heavy lifting, and I check the work.",
+  productionApps,
+  experience: [
+    {
+      role: "iOS Developer",
+      organization: "Innovitics",
+      organizationUrl: "https://www.innovitics.com/en",
+      location: "Cairo, Egypt",
+      period: "Dec 2024 — Present",
+      highlights: [
+        "I build and look after 3+ iPhone apps.",
+        "I made them faster and easier to change.",
+        "I brought AI into how we build.",
+      ],
     },
-    productionApps,
-    sideProjectsFirst: true,
-    experience: [
-      {
-        role: "iOS Developer",
-        organization: "Innovitics",
-        organizationUrl: "https://www.innovitics.com/en",
-        location: "Cairo, Egypt",
-        period: "Dec 2024 — Present",
-        highlights: [
-          "I build and look after 3+ iPhone apps.",
-          "I made them faster and easier to change.",
-          "I brought AI into how we build.",
-        ],
-      },
-      {
-        role: "Community Manager",
-        organization: "Mashrou' Siin",
-        organizationUrl: "https://m-siin.vercel.app/",
-        location: "Egypt",
-        period: "Nov 2024 — Present",
-        highlights: [
-          "A tech community of 500+ people in 5+ cities. I help run it.",
-          "I helped with 50+ workshops and meetups.",
-          "What we made was seen 250,000+ times.",
-        ],
-      },
-      {
-        role: "First Lieutenant",
-        organization: "Egyptian Armed Forces",
-        organizationUrl: "https://www.mod.gov.eg/ModWebSite/Default.aspx",
-        location: "Sidi Barani, Egypt",
-        period: "Nov 2019 — Apr 2022",
-        highlights: [
-          "I led about 40 people, often under pressure.",
-          "I planned the work and made sure it happened on time.",
-          "I trained new people.",
-        ],
-      },
-    ],
-    skills: [
-      { category: "iPhone", items: ["Swift", "SwiftUI", "UIKit", "Combine", "Objective-C"] },
-      { category: "Structure", items: ["MVVM-C", "VIPER", "SOLID", "Concurrency"] },
-      { category: "Testing and shipping", items: ["Unit tests", "UI tests", "Git", "CI/CD"] },
-      { category: "AI", items: ["Claude", "Codex", "Cursor", "Gemini", "MCP", "Agents"] },
-    ],
-    about: beyondEngineering,
-    contact: {
-      heading: "Let's talk.",
-      blurb: "Have an app, an idea or a job in mind? Write to me.",
+    {
+      role: "Community Manager",
+      organization: "Mashrou' Siin",
+      organizationUrl: "https://m-siin.vercel.app/",
+      location: "Egypt",
+      period: "Nov 2024 — Present",
+      highlights: [
+        "A tech community of 500+ people in 5+ cities. I help run it.",
+        "I helped with 50+ workshops and meetups.",
+        "What we made was seen 250,000+ times.",
+      ],
     },
+    {
+      role: "First Lieutenant",
+      organization: "Egyptian Armed Forces",
+      organizationUrl: "https://www.mod.gov.eg/ModWebSite/Default.aspx",
+      location: "Sidi Barani, Egypt",
+      period: "Nov 2019 — Apr 2022",
+      highlights: [
+        "I led about 40 people, often under pressure.",
+        "I planned the work and made sure it happened on time.",
+        "I trained new people.",
+      ],
+    },
+  ],
+  skills: [
+    { category: "iPhone", items: ["Swift", "SwiftUI", "UIKit", "Combine", "Objective-C"] },
+    { category: "Structure", items: ["MVVM-C", "VIPER", "SOLID", "Concurrency"] },
+    { category: "Testing and shipping", items: ["Unit tests", "UI tests", "Git", "CI/CD"] },
+    { category: "AI", items: ["Claude", "Codex", "Cursor", "Gemini", "MCP", "Agents"] },
+  ],
+  about: beyondEngineering,
+  contact: {
+    heading: "Let's talk.",
+    blurb: "Have an app, an idea or a job in mind? Write to me.",
   },
 };

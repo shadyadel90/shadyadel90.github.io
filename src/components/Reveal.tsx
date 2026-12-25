@@ -6,6 +6,7 @@ interface RevealProps {
   className?: string;
 }
 
+/** Its content is always there and readable; the small rise only adds to it. */
 export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
