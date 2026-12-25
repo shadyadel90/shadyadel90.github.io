@@ -2,10 +2,11 @@ import { profile } from "../data/portfolio";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
+/** A list, newest first, on a phone. One line of time, in order, on a computer. */
 export function Experience() {
   return (
-    <Section id="experience" title="Where I've worked">
-      <div className="jobs">
+    <Section id="experience" title="Where I've worked" wideTitle={profile.path.title}>
+      <div className="jobs small-only">
         {profile.experience.map((entry) => (
           <Reveal key={`${entry.organization}-${entry.role}`}>
             <article className="job">
@@ -37,6 +38,27 @@ export function Experience() {
           </Reveal>
         ))}
       </div>
+      <Reveal className="wide-only">
+        <ol className="path">
+          {profile.path.steps.map((step) => (
+            <li key={step.year}>
+              <p className="path-year">{step.year}</p>
+              <h3 className="path-role">{step.role}</h3>
+              <p className="path-where">
+                {step.organizationUrl === "" ? (
+                  step.organization
+                ) : (
+                  <a href={step.organizationUrl} target="_blank" rel="noreferrer">
+                    {step.organization}
+                  </a>
+                )}
+              </p>
+              <p className="path-text">{step.text}</p>
+              <p className="path-when">{step.period}</p>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
     </Section>
   );
 }

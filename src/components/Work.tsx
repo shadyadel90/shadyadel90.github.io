@@ -46,12 +46,19 @@ function AppFeature({ app }: { app: ProductionApp }) {
           <span className="quiet"> · {app.kind}</span>
         </p>
         <h3 className="headline">{app.headline}</h3>
-        <ul className="points">
+        <ul className="points small-only">
           {app.points.map((point) => (
             <li key={point}>{point}</li>
           ))}
         </ul>
-        <p className="meta">
+        <p className="feature-lead wide-only">{app.lead}</p>
+        <ul className="pieces wide-only">
+          <li className="quiet">Also mine</li>
+          {app.pieces.map((piece) => (
+            <li key={piece}>{piece}</li>
+          ))}
+        </ul>
+        <p className="meta feature-meta">
           <span className="quiet">{app.team}</span>
           <Out href={app.appStoreUrl} label="App Store" name={app.name} />
         </p>
@@ -125,10 +132,11 @@ function OwnProjects() {
   );
 }
 
+/** On a phone three short lines. On a computer one panel, with the tools beside the words. */
 function WithAi() {
   return (
-    <Section id="ai" title={withAi.title} className="with-ai wrap">
-      <Reveal>
+    <Section id="ai" title={withAi.title} wideTitle={withAi.title} className="with-ai wrap">
+      <Reveal className="small-only">
         <ul className="three">
           {withAi.lines.map((line) => (
             <li key={line} className="body">
@@ -136,6 +144,24 @@ function WithAi() {
             </li>
           ))}
         </ul>
+      </Reveal>
+      <Reveal className="build wide-only">
+        <div>
+          <p className="build-title" aria-hidden="true">
+            {withAi.titleLines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </p>
+          <p className="build-lead">{withAi.lead}</p>
+        </div>
+        <dl className="tools">
+          {profile.skills.map((group) => (
+            <div key={group.category}>
+              <dt>{group.category}</dt>
+              <dd>{group.items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
       </Reveal>
     </Section>
   );

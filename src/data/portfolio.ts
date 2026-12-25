@@ -28,10 +28,13 @@ export interface ProductionApp {
   name: string;
   /** What the app is, one or two words. */
   kind: string;
-  /** The one thing to remember: a problem I beat. */
+  /** The one thing to remember: a problem I beat. "\n" is a new line on a computer. */
   headline: string;
   /** Two or three short proof points. Released work of mine only. */
   points: string[];
+  /** The same on a computer: one strong sentence, then what else in it is mine. */
+  lead: string;
+  pieces: string[];
   /** Whose app it is, so that nobody takes it for a product of mine. */
   team: string;
   /** Still picture under public/, 1120 x 630, a clear frame of the clip. */
@@ -83,6 +86,17 @@ export interface ExperienceEntry {
   highlights: string[];
 }
 
+/** One step of the way here, told once and in order on a computer. */
+export interface PathStep {
+  /** Large word above the line, e.g. "2019" or "Now". */
+  year: string;
+  role: string;
+  organization: string;
+  organizationUrl: string;
+  period: string;
+  text: string;
+}
+
 export interface SkillGroup {
   category: string;
   items: string[];
@@ -99,7 +113,10 @@ export interface Profile {
   productionApps: ProductionApp[];
   experience: ExperienceEntry[];
   skills: SkillGroup[];
+  path: { title: string; steps: PathStep[] };
   about: {
+    /** On a computer the section is these two sentences alone, large. */
+    statement: string[];
     paragraphs: string[];
     facts: { label: string; value: string }[];
   };
@@ -186,12 +203,14 @@ const productionApps: ProductionApp[] = [
   {
     name: "Mahmoud ElFar Market",
     kind: "Groceries",
-    headline: "When a payment fails, the order doesn't have to.",
+    headline: "When a payment fails,\nthe order doesn't have to.",
     points: [
       "I built the way back: pick another way to pay before the time runs out.",
       "Search and the product page are mine too.",
       "So are sign-up, your profile and your addresses.",
     ],
+    lead: "I built the way back: another way to pay, before the time runs out.",
+    pieces: ["Search", "Product page", "Sign-up", "Profile", "Addresses"],
     team: "Company app, team work at Innovitics",
     image: "screenshots/apps/mahmoud-elfar-card.webp",
     wideImage: "screenshots/apps/mahmoud-elfar-scene.webp",
@@ -205,12 +224,14 @@ const productionApps: ProductionApp[] = [
   {
     name: "TAQA Volt",
     kind: "Electric car charging",
-    headline: "Tell it your plug once. It remembers.",
+    headline: "Tell it your plug once.\nIt remembers.",
     points: [
       "I built the filter that keeps your charger and connector for next time.",
       "The wallet top-up is mine too: an amount, a saved card, done.",
       "Adding a car got quicker, with a search for the brand.",
     ],
+    lead: "I built the filter that keeps your charger and connector for next time.",
+    pieces: ["Wallet top-up", "Adding a car", "Brand search"],
     team: "Company app, team work at Innovitics",
     image: "screenshots/apps/taqa-volt-card.webp",
     wideImage: "screenshots/apps/taqa-volt-scene.webp",
@@ -282,9 +303,11 @@ export const projects: Project[] = [
   },
 ];
 
-/** How I use AI, three short lines. */
+/** How I use AI: three short lines, or one title and one sentence on a computer. */
 export const withAi = {
   title: "AI helps me build. The decisions are mine.",
+  titleLines: ["AI helps me build.", "The decisions are mine."],
+  lead: "I pick the model for the job, give each one what it does best, and read what it writes before it goes anywhere.",
   lines: [
     "I pick the model for the job: a strong one for hard problems, a cheap one for simple ones.",
     "I read what it writes before it goes anywhere.",
@@ -293,6 +316,10 @@ export const withAi = {
 };
 
 const beyondEngineering = {
+  statement: [
+    "I like people as much as code.",
+    "Give me a hard problem. I'll take it apart, understand it, and make it better.",
+  ],
   paragraphs: [
     "I didn't start in software. I was an army officer first. It taught me to stay calm and own the result.",
     "I like people as much as code. At Mashrou' Siin I help others find their next step.",
@@ -365,6 +392,43 @@ export const profile: Profile = {
     { category: "Testing and shipping", items: ["Unit tests", "UI tests", "Git", "CI/CD"] },
     { category: "AI", items: ["Claude", "Codex", "Cursor", "Gemini", "MCP", "Agents"] },
   ],
+  path: {
+    title: "From the army to the App Store.",
+    steps: [
+      {
+        year: "2015",
+        role: "BSc Computer Science",
+        organization: "Kafr El\u2011Shiekh University",
+        organizationUrl: "",
+        period: "2015 to 2019",
+        text: "Four years of computer science.",
+      },
+      {
+        year: "2019",
+        role: "First Lieutenant",
+        organization: "Egyptian Armed Forces",
+        organizationUrl: "https://www.mod.gov.eg/ModWebSite/Default.aspx",
+        period: "Nov 2019 to Apr 2022",
+        text: "I led about 40 people, often under pressure. It taught me to stay calm and own the result.",
+      },
+      {
+        year: "2024",
+        role: "Community Manager",
+        organization: "Mashrou' Siin",
+        organizationUrl: "https://m-siin.vercel.app/",
+        period: "Nov 2024 to today",
+        text: "I help run a tech community of 500+ people in 5+ cities, with 50+ workshops and meetups so far.",
+      },
+      {
+        year: "Now",
+        role: "iOS Developer",
+        organization: "Innovitics",
+        organizationUrl: "https://www.innovitics.com/en",
+        period: "Dec 2024 to today",
+        text: "I build and look after 3+ iPhone apps. They got faster and easier to change, and AI is part of how we build.",
+      },
+    ],
+  },
   about: beyondEngineering,
   contact: {
     heading: "Let's talk.",

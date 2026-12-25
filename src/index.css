@@ -66,6 +66,9 @@ body {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
+.wide-only {
+  display: none;
+}
 .quiet {
   color: var(--quiet);
   font-weight: 400;
@@ -733,7 +736,7 @@ body {
 @media (min-width: 900px) {
   :root {
     --side: clamp(40px, 5vw, 96px);
-    --gap-section: clamp(88px, 8vw, 128px);
+    --gap-section: clamp(76px, 6.6vw, 112px);
     --column-gap: clamp(28px, 2.6vw, 48px);
     --phone: clamp(190px, min(19.5vw, 36vh), 400px);
   }
@@ -756,6 +759,13 @@ body {
   }
   .nav-links .cvs .link {
     font-size: 15px;
+  }
+
+  .small-only {
+    display: none;
+  }
+  .wide-only {
+    display: revert;
   }
 
   /* first screen */
@@ -838,17 +848,71 @@ body {
     max-width: 26em;
   }
 
-  /* the company apps, side by side */
+  /* the company apps, side by side, every row of words level with its neighbour */
   .features {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--column-gap);
+    grid-template-rows: repeat(6, auto);
+    gap: 0 var(--column-gap);
     margin-top: 36px;
+  }
+  .features > .reveal,
+  .feature,
+  .feature-text {
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .features > .reveal,
+  .feature {
+    grid-row: span 6;
+  }
+  .feature-text {
+    grid-row: span 5;
+    margin-top: 0;
   }
   .clip-scene {
     aspect-ratio: 1204 / 1080;
   }
+  .feature-text .eyebrow {
+    margin-top: 28px;
+  }
   .headline {
-    font-size: clamp(26px, 2.3vw, 38px);
+    font-size: clamp(28px, 2.75vw, 48px);
+    line-height: 1.12;
+    letter-spacing: -0.028em;
+    white-space: pre-line;
+  }
+  .feature-lead {
+    margin-top: 16px;
+    color: var(--quiet);
+    font-size: clamp(17px, 1.35vw, 21px);
+    text-wrap: balance;
+  }
+  .pieces {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .pieces li {
+    padding: 6px 13px;
+    border: 1px solid #2d3942;
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .pieces .quiet {
+    padding-left: 0;
+    padding-right: 6px;
+    border-color: transparent;
+    background: none;
+  }
+  .feature-meta {
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
   }
 
   /* my own projects: one large, three smaller */
@@ -879,23 +943,81 @@ body {
   .project-note {
     display: block;
   }
-  .with-ai {
+  /* how I build, and with what: one panel */
+  .with-ai .title,
+  #about .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .build {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--column-gap);
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(44px, 6.6vw, 124px);
+    padding: clamp(40px, 4.6vw, 80px) clamp(36px, 4.4vw, 76px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background:
+      radial-gradient(90% 130% at 0% 0%, #22323d 0%, rgba(34, 50, 61, 0) 62%),
+      linear-gradient(180deg, #161d23, #12181d);
   }
-  .with-ai .title {
-    font-size: clamp(24px, 2vw, 32px);
-    line-height: 1.22;
+  .build-title {
+    font-family: var(--display);
+    font-size: clamp(33px, 3.35vw, 56px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
   }
-  .with-ai > :last-child {
-    grid-column: 2 / -1;
+  .build-title span {
+    display: block;
+    white-space: nowrap;
   }
-  .three {
-    gap: var(--column-gap);
-    margin-top: 0;
+  .build-title span:first-child {
+    color: var(--quiet);
   }
+  .build-lead {
+    margin-top: clamp(16px, 1.6vw, 26px);
+    max-width: 24em;
+    color: var(--quiet);
+    font-size: clamp(17px, 1.3vw, 20px);
+    text-wrap: pretty;
+  }
+  .tools > div {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(136px, 11vw, 176px) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    padding: clamp(15px, 1.35vw, 23px) 0;
+  }
+  .tools dt {
+    color: var(--quiet);
+    font-size: clamp(14px, 1.05vw, 15px);
+  }
+  .tools dd {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(16px, 1.35vw, 21px);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .tools > div + div::before,
+  .path::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #33414b;
+    transform-origin: left;
+  }
+
   .clip {
     transition: border-color 0.25s ease-in-out;
   }
@@ -929,48 +1051,96 @@ body {
     text-wrap: pretty;
   }
 
-  /* where I've worked beside who I am, skills in one row under both */
-  .me {
+  /* the way here, told once, from left to right */
+  .path {
+    --year: clamp(48px, 4.9vw, 88px);
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(48px, 7vw, 128px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 var(--column-gap);
+    margin: clamp(28px, 3vw, 52px) 0 0;
+    padding: 0;
+    list-style: none;
   }
-  .jobs {
-    margin-top: 32px;
-    gap: 36px;
+  .path::before {
+    top: calc(var(--year) + 25px);
   }
-  .job {
-    grid-template-columns: 1fr;
-    gap: 4px;
+  .path li {
+    position: relative;
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
   }
-  .job-when span {
-    display: inline;
+  .path li::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--year) + 21px);
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #6f8797;
+    box-shadow: 0 0 0 6px var(--ground);
   }
-  .job-when span + span::before {
-    content: " · ";
+  .path li:last-child::after {
+    background: var(--accent);
   }
-  .job .points {
-    gap: 4px;
+  .path-year {
+    height: var(--year);
+    margin-bottom: 50px;
+    color: #6f8797;
+    font-family: var(--display);
+    font-size: var(--year);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
   }
-  .about {
-    grid-template-columns: 1fr;
-    gap: 40px;
-    margin-top: 32px;
+  .path li:last-child .path-year {
+    color: var(--accent);
   }
-  .about-text {
-    gap: 18px;
-    font-size: clamp(19px, 1.5vw, 23px);
+  .path-role {
+    font-family: var(--display);
+    font-size: clamp(20px, 1.65vw, 28px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
   }
-  .about .facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 32px;
+  .path-where {
+    margin-top: 2px;
+    color: var(--accent);
+    font-size: clamp(16px, 1.15vw, 18px);
   }
-  .skills {
-    grid-column: 1 / -1;
-    gap: var(--column-gap);
-    margin-top: 48px;
-    padding-top: 28px;
-    border-top: 1px solid var(--line);
+  .path-where a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .path-text {
+    margin-top: 14px;
+    max-width: 21em;
+    color: var(--quiet);
+    text-wrap: pretty;
+  }
+  .path-when {
+    margin-top: 14px;
+    color: var(--quiet);
+    font-size: 14px;
+  }
+
+  /* who I am: two sentences and room around them */
+  .statement {
+    max-width: 17.5em;
+    margin: 0 auto;
+    padding: clamp(8px, 1.5vw, 24px) 0;
+    font-family: var(--display);
+    font-size: clamp(36px, 4.1vw, 74px);
+    font-weight: 500;
+    line-height: 1.14;
+    letter-spacing: -0.032em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .statement p:first-child {
+    color: var(--quiet);
   }
 
   /* contact */
@@ -992,6 +1162,32 @@ body {
   }
   .contact .small {
     margin-top: 10px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1299px) {
+  .pieces {
+    gap: 7px;
+  }
+  .pieces li {
+    padding: 5px 11px;
+    font-size: 14px;
+  }
+  .pieces .quiet {
+    flex-basis: 100%;
+    padding: 0;
+  }
+}
+
+/* The thin lines draw themselves once, for people who like motion. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .path::before,
+  .tools > div + div::before {
+    transition: transform 1.4s cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+  .reveal:not(.is-visible) .path::before,
+  .reveal:not(.is-visible) .tools > div + div::before {
+    transform: scaleX(0);
   }
 }
 

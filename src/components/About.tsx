@@ -5,7 +5,7 @@ import { Section } from "./Section";
 export function About() {
   return (
     <Section id="about" title="A bit about me">
-      <Reveal>
+      <Reveal className="small-only">
         <div className="about">
           <div className="about-text">
             {profile.about.paragraphs.map((paragraph) => (
@@ -21,6 +21,11 @@ export function About() {
             ))}
           </dl>
         </div>
+      </Reveal>
+      <Reveal className="statement wide-only">
+        {profile.about.statement.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
       </Reveal>
     </Section>
   );
