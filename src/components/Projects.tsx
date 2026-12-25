@@ -1,7 +1,10 @@
 import {
+  projects,
+  projectsIntro,
   type EngineeringWork,
   type EngineeringVisual,
   type ProductionApp,
+  type Project,
 } from "../data/portfolio";
 import { useRole } from "../context/RoleContext";
 import { asset } from "../lib/asset";
@@ -228,6 +231,80 @@ function ProductionAppsBlock({
   );
 }
 
+function ProjectCard({ project }: { project: Project }) {
+  const links = [
+    { label: "Demo", url: project.demoUrl },
+    { label: "GitHub", url: project.githubUrl },
+  ].filter((link) => link.url !== "");
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/40">
+      <img
+        src={asset(project.image)}
+        alt={project.imageAlt}
+        width={1120}
+        height={700}
+        loading="lazy"
+        className="aspect-[8/5] h-auto w-full border-b border-line object-cover object-top"
+      />
+      <div className="flex flex-1 flex-col px-5 py-5 md:px-6">
+        <h4 className="font-display text-xl font-semibold tracking-tight">
+          {project.name}
+        </h4>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">
+          {project.line}
+        </p>
+        <div className="mt-auto flex flex-wrap gap-6 pt-5">
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.name}: ${link.label}`}
+              className="group inline-flex items-center gap-1.5 text-sm font-medium underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              {link.label}
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ProjectsBlock() {
+  if (projects.length === 0) return null;
+
+  return (
+    <div className="border-t border-line py-16 md:py-20">
+      <Reveal>
+        <div className="mb-8 md:mb-10">
+          <h3 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">
+            Projects
+          </h3>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted md:text-base">
+            {projectsIntro}
+          </p>
+        </div>
+      </Reveal>
+
+      <div
+        className={`grid gap-6 sm:grid-cols-2 ${
+          projects.length > 2 ? "lg:grid-cols-3" : "lg:gap-8"
+        }`}
+      >
+        {projects.map((project, i) => (
+          <Reveal key={project.name} delay={i * 80} className="h-full">
+            <ProjectCard project={project} />
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function OrgLink({ name, url }: { name: string; url: string }) {
   if (url === "") return <>{name}</>;
 
@@ -339,6 +416,7 @@ export function Projects() {
           intro={profile.productionAppsIntro}
           apps={profile.productionApps}
         />
+        <ProjectsBlock />
         {profile.engineeringWork.map((work) => (
           <WorkCard key={work.name} work={work} />
         ))}

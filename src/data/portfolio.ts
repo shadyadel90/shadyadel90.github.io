@@ -8,6 +8,7 @@
    • Switch-tab copy     → edit the profile under `profiles`.
    • Production apps     → edit that profile's `productionApps` array
                            (order = display order).
+   • Project cards       → edit the shared `projects` array.
    • Engineering areas   → edit that profile's `engineeringWork` array
                            (Architecture, AI, etc.).
    • Visual panels       → set `visual` to metrics | workflow | none
@@ -43,6 +44,20 @@ export interface ProductionApp {
   /** Up to 2 screenshot paths under public/. */
   screenshots: string[];
   appStoreUrl: string;
+}
+
+/** Small card: the full story lives in the project's README. */
+export interface Project {
+  name: string;
+  /** One short line under the name. */
+  line: string;
+  /** Path under public/, 1120 x 700. */
+  image: string;
+  /** What the picture shows. */
+  imageAlt: string;
+  /** Leave "" to hide a link. */
+  demoUrl: string;
+  githubUrl: string;
 }
 
 export interface EngineeringWork {
@@ -164,6 +179,29 @@ const productionApps: ProductionApp[] = [
       "screenshots/apps/taqa-volt-3.webp",
     ],
     appStoreUrl: "https://apps.apple.com/eg/app/taqa-volt/id6478912475",
+  },
+];
+
+/** Shown on both tabs, after Production Apps (order = display order). */
+export const projectsIntro =
+  "Products I designed and built with AI agents. Demos with fictional data.";
+
+export const projects: Project[] = [
+  {
+    name: "Keepside",
+    line: "A tax ledger for freelancers paid in one currency and taxed in another.",
+    image: "screenshots/projects/keepside.webp",
+    imageAlt: "The amount set aside for tax, and one line of a statement to check",
+    demoUrl: "https://keepside-demo.lessons-brain.workers.dev/",
+    githubUrl: "https://github.com/shadyadel90/crossborder-freelancer-ledger",
+  },
+  {
+    name: "Stillwarm",
+    line: "A dispatch desk that moves surplus food to charities, with rules nobody can skip.",
+    image: "screenshots/projects/stillwarm.webp",
+    imageAlt: "Five passed checks ready for approval, and an offer to confirm",
+    demoUrl: "https://stillwarm-demo.lessons-brain.workers.dev/",
+    githubUrl: "https://github.com/shadyadel90/food-rescue-dispatch",
   },
 ];
 
