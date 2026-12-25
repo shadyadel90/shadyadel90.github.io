@@ -198,7 +198,7 @@ export const projects: Project[] = [
     name: "Stillwarm",
     line: "A dispatch desk that moves surplus food to charities, with rules nobody can skip.",
     image: "screenshots/projects/stillwarm.webp",
-    imageAlt: "Five passed checks ready for approval, and an offer to confirm",
+    imageAlt: "One question about lentil soup, and the offer ready to approve",
     demoUrl: "https://stillwarm-demo.lessons-brain.workers.dev/",
     githubUrl: "https://github.com/shadyadel90/food-rescue-dispatch",
   },
