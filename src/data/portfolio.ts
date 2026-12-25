@@ -274,6 +274,19 @@ export const projects: Project[] = [
     demoUrl: "",
     githubUrl: "https://github.com/shadyadel90/talla",
   },
+  {
+    name: "Food Delivery",
+    line: "Order food and see how it's going.",
+    hard: "Built with a team. I did the cart, the orders, the accounts and the admin side.",
+    small: "",
+    image: "screenshots/projects/food-delivery.webp",
+    imageAlt: "The word Hungry beside an empty plate with a sad slice of lemon",
+    clip: "clips/food-delivery",
+    clipNote: "Design preview, sample data",
+    badge: "Team project",
+    demoUrl: "",
+    githubUrl: "",
+  },
 ];
 
 /** How I use AI, three short lines. */
