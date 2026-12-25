@@ -35,14 +35,15 @@ export type EngineeringVisual =
 
 export interface ProductionApp {
   name: string;
-  /** Small badge, e.g. "Production iOS App". Leave "" to hide. */
-  label: string;
-  /** One short note under the name. Leave "" to hide. */
-  note: string;
+  /** One short line on what the app does. */
+  line: string;
+  /** One short line on your own part. Leave "" to hide. */
+  part: string;
   /** Path under public/, e.g. "screenshots/apps/icon.webp". */
   icon: string;
-  /** Up to 2 screenshot paths under public/. */
-  screenshots: string[];
+  /** Card picture under public/, 1400 x 875, made from the App Store pictures. */
+  image: string;
+  imageAlt: string;
   appStoreUrl: string;
 }
 
@@ -121,6 +122,8 @@ export interface Profile {
   engineeringIntro: string;
   productionAppsIntro: string;
   productionApps: ProductionApp[];
+  /** true puts Side Projects before Production Apps on this tab. */
+  sideProjectsFirst: boolean;
   engineeringWork: EngineeringWork[];
   experience: ExperienceEntry[];
   skills: SkillGroup[];
@@ -157,32 +160,28 @@ export const defaultRole: RoleId = "ios";
 const productionApps: ProductionApp[] = [
   {
     name: "Mahmoud ElFar Market",
-    label: "",
-    note: "",
+    line: "Groceries at the same price as in store, delivered in the slot you choose.",
+    // TODO(Shady): name what you built or improved in this app.
+    part: "I develop and maintain it at Innovitics.",
     icon: "screenshots/apps/mahmoud-elfar-icon.webp",
-    screenshots: [
-      "screenshots/apps/mahmoud-elfar-1.webp",
-      "screenshots/apps/mahmoud-elfar-2.webp",
-      "screenshots/apps/mahmoud-elfar-3.webp",
-    ],
+    image: "screenshots/apps/mahmoud-elfar-card.webp",
+    imageAlt: "The shop's home screen, and an order tracked on a map",
     appStoreUrl:
       "https://apps.apple.com/eg/app/mahmoud-elfar-market/id1604071032",
   },
   {
     name: "TAQA Volt",
-    label: "",
-    note: "",
+    line: "Find a charging station for an electric car, see if it is free, and start charging.",
+    // TODO(Shady): name what you built or improved in this app.
+    part: "I develop and maintain it at Innovitics.",
     icon: "screenshots/apps/taqa-volt-icon.webp",
-    screenshots: [
-      "screenshots/apps/taqa-volt-1.webp",
-      "screenshots/apps/taqa-volt-2.webp",
-      "screenshots/apps/taqa-volt-3.webp",
-    ],
+    image: "screenshots/apps/taqa-volt-card.webp",
+    imageAlt: "Charging stations on a map, and a car charging at 50 kW",
     appStoreUrl: "https://apps.apple.com/eg/app/taqa-volt/id6478912475",
   },
 ];
 
-/** Shown on both tabs, after Production Apps (order = display order). */
+/** Side projects, shown on both tabs (order = display order). The row fits three. */
 export const projectsIntro =
   "Products I designed and built with AI agents. Demos with fictional data.";
 
@@ -302,6 +301,7 @@ export const profiles: Record<RoleId, Profile> = {
     productionAppsIntro:
       "Production iOS applications I develop and maintain at Innovitics.",
     productionApps,
+    sideProjectsFirst: false,
     engineeringWork: [architectureWork, aiWork],
     experience: [
       {
@@ -395,6 +395,7 @@ export const profiles: Record<RoleId, Profile> = {
     productionAppsIntro:
       "Production applications I develop and maintain at Innovitics.",
     productionApps,
+    sideProjectsFirst: true,
     engineeringWork: [architectureWork, aiWork],
     experience: [
       {

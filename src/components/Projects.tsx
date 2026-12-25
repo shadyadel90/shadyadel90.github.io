@@ -135,63 +135,63 @@ function WorkVisual({ visual }: { visual: EngineeringVisual }) {
   }
 }
 
-function ProductionAppCard({ app }: { app: ProductionApp }) {
-  const shots = app.screenshots;
-
+function Badge({ children, live = false }: { children: string; live?: boolean }) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-surface/40">
-      <div className="flex items-start gap-4 border-b border-line px-5 py-5 md:px-6">
-        {app.icon !== "" && (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs ${
+        live ? "text-accent" : "text-muted"
+      }`}
+    >
+      {live && (
+        <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+      )}
+      {children}
+    </span>
+  );
+}
+
+function ProductionAppCard({ app }: { app: ProductionApp }) {
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/40">
+      <img
+        src={asset(app.image)}
+        alt={app.imageAlt}
+        width={1400}
+        height={875}
+        loading="lazy"
+        className="aspect-[8/5] h-auto w-full border-b border-line object-cover"
+      />
+      <div className="flex flex-1 flex-col px-5 py-6 md:px-7">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <img
             src={asset(app.icon)}
             alt=""
-            width={56}
-            height={56}
-            className="h-14 w-14 shrink-0 rounded-[0.9rem] border border-line object-cover"
+            width={48}
+            height={48}
+            className="h-12 w-12 shrink-0 rounded-xl border border-line object-cover"
           />
-        )}
-        <div className="min-w-0 flex-1">
-          {app.label !== "" && (
-            <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-              {app.label}
-            </p>
-          )}
-          <h4 className="font-display text-xl font-semibold tracking-tight md:text-2xl">
+          <h4 className="font-display min-w-0 flex-1 text-xl font-semibold tracking-tight md:text-2xl">
             {app.name}
           </h4>
-          {app.note !== "" && (
-            <p className="mt-1.5 text-sm text-muted">{app.note}</p>
-          )}
+          <Badge live>Live on the App Store</Badge>
         </div>
-      </div>
-
-      {shots.length > 0 && (
-        <div className="strip flex snap-x gap-3 overflow-x-auto bg-bg/40 p-4 md:gap-4 md:p-5">
-          {shots.map((src, i) => (
-            <img
-              key={src}
-              src={asset(src)}
-              alt={`${app.name} — screenshot ${i + 1}`}
-              loading="lazy"
-              className="h-[280px] w-auto shrink-0 snap-start rounded-xl border border-line bg-surface object-cover sm:h-[320px] md:h-[360px]"
-            />
-          ))}
-        </div>
-      )}
-
-      {app.appStoreUrl !== "" && (
-        <div className="border-t border-line px-5 py-4 md:px-6">
+        <p className="mt-4 leading-relaxed text-text/90">{app.line}</p>
+        {app.part !== "" && (
+          <p className="mt-2 text-sm leading-relaxed text-muted">{app.part}</p>
+        )}
+        <div className="mt-auto pt-6">
           <a
             href={app.appStoreUrl}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-1.5 text-sm font-medium text-text underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent"
+            aria-label={`${app.name} on the App Store`}
+            className="group inline-flex items-center gap-1.5 text-sm font-medium underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent"
           >
-            View on App Store
+            App Store
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         </div>
-      )}
+      </div>
     </article>
   );
 }
@@ -222,7 +222,7 @@ function ProductionAppsBlock({
 
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
         {apps.map((app, i) => (
-          <Reveal key={app.name} delay={i * 80}>
+          <Reveal key={app.name} delay={i * 80} className="h-full">
             <ProductionAppCard app={app} />
           </Reveal>
         ))}
@@ -248,9 +248,12 @@ function ProjectCard({ project }: { project: Project }) {
         className="aspect-[8/5] h-auto w-full border-b border-line object-cover object-top"
       />
       <div className="flex flex-1 flex-col px-5 py-5 md:px-6">
-        <h4 className="font-display text-xl font-semibold tracking-tight">
-          {project.name}
-        </h4>
+        <div className="flex items-center justify-between gap-3">
+          <h4 className="font-display text-xl font-semibold tracking-tight">
+            {project.name}
+          </h4>
+          <Badge>Demo</Badge>
+        </div>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
           {project.line}
         </p>
@@ -278,11 +281,11 @@ function ProjectsBlock() {
   if (projects.length === 0) return null;
 
   return (
-    <div className="border-t border-line py-16 md:py-20">
+    <div className="border-t border-line py-16 first:border-t-0 first:pt-0 md:py-20">
       <Reveal>
         <div className="mb-8 md:mb-10">
           <h3 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">
-            Projects
+            Side Projects
           </h3>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted md:text-base">
             {projectsIntro}
@@ -290,11 +293,7 @@ function ProjectsBlock() {
         </div>
       </Reveal>
 
-      <div
-        className={`grid gap-6 sm:grid-cols-2 ${
-          projects.length > 2 ? "lg:grid-cols-3" : "lg:gap-8"
-        }`}
-      >
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => (
           <Reveal key={project.name} delay={i * 80} className="h-full">
             <ProjectCard project={project} />
@@ -412,11 +411,12 @@ export function Projects() {
       )}
 
       <div>
+        {profile.sideProjectsFirst && <ProjectsBlock />}
         <ProductionAppsBlock
           intro={profile.productionAppsIntro}
           apps={profile.productionApps}
         />
-        <ProjectsBlock />
+        {!profile.sideProjectsFirst && <ProjectsBlock />}
         {profile.engineeringWork.map((work) => (
           <WorkCard key={work.name} work={work} />
         ))}
