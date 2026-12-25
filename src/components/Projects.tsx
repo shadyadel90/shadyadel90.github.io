@@ -171,7 +171,7 @@ function ProductionAppCard({ app }: { app: ProductionApp }) {
               className="h-12 w-12 shrink-0 rounded-xl border border-line object-cover"
             />
           )}
-          <h4 className="font-display min-w-0 flex-1 text-xl font-semibold tracking-tight md:text-2xl">
+          <h4 className="font-display flex-auto text-xl font-semibold tracking-tight">
             {app.name}
           </h4>
           {app.status === "live" ? (

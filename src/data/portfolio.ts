@@ -162,10 +162,10 @@ export const site = {
 export const voiceIntro = {
   /** Audio under public/. Leave "" to hide the player. */
   file: "audio/intro.mp3",
-  length: "0:21",
+  length: "0:23",
   label: "A short introduction",
   transcript:
-    "Meet Shady, an iOS developer at Innovitics, working on Mahmoud ElFar Market and TAQA Volt, both live on the App Store. On the side, Shady designs and builds apps like Keepside and Stillwarm: calm, simple, and made with care. Have a look around, and say hello.",
+    "So, this is Shady, an iOS developer over at Innovitics. If you've ordered groceries on Mahmoud ElFar Market or charged your car with TAQA Volt, you've probably used some of that work. And after hours? It's side projects, like Keepside and Stillwarm. Simple apps, done with care. Anyway, have a look around, and say hi.",
 };
 
 /** Tabs shown in the role switcher — order = left → right. */
