@@ -162,10 +162,10 @@ export const site = {
 export const voiceIntro = {
   /** Audio under public/. Leave "" to hide the player. */
   file: "audio/intro.mp3",
-  length: "0:23",
+  length: "0:42",
   label: "A short introduction",
   transcript:
-    "So, this is Shady, an iOS developer over at Innovitics. If you've ordered groceries on Mahmoud ElFar Market or charged your car with TAQA Volt, you've probably used some of that work. And after hours? It's side projects, like Keepside and Stillwarm. Simple apps, done with care. Anyway, have a look around, and say hi.",
+    "Open the App Store, and you'll find Shady's work. Mahmoud ElFar Market, with a full iOS performance plan. TAQA Volt, with filters that find the right charging station. And coming next, another app, moving to SwiftUI, screen by screen. Across the work, launches about eight hundred milliseconds faster, and up to eighty percent less network use. But Shady is about people, too. Curious by nature, and part of Mashrou' Siin, a tech community of more than five hundred. And before all that, the army. A first lieutenant, leading about forty people. The uniform is gone. The habit stayed: take a difficult problem, understand it deeply, and make things better.",
 };
 
 /** Tabs shown in the role switcher — order = left → right. */
