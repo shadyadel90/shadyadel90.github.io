@@ -162,37 +162,49 @@ function ProductionAppCard({ app }: { app: ProductionApp }) {
       />
       <div className="flex flex-1 flex-col px-5 py-6 md:px-7">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <img
-            src={asset(app.icon)}
-            alt=""
-            width={48}
-            height={48}
-            className="h-12 w-12 shrink-0 rounded-xl border border-line object-cover"
-          />
+          {app.icon !== "" && (
+            <img
+              src={asset(app.icon)}
+              alt=""
+              width={48}
+              height={48}
+              className="h-12 w-12 shrink-0 rounded-xl border border-line object-cover"
+            />
+          )}
           <h4 className="font-display min-w-0 flex-1 text-xl font-semibold tracking-tight md:text-2xl">
             {app.name}
           </h4>
-          <Badge live>Live on the App Store</Badge>
+          {app.status === "live" ? (
+            <Badge live>Live on the App Store</Badge>
+          ) : (
+            <Badge>In development</Badge>
+          )}
         </div>
-        <p className="mt-4 leading-relaxed text-text/90">{app.line}</p>
+        {app.line !== "" && (
+          <p className="mt-4 leading-relaxed text-text/90">{app.line}</p>
+        )}
         {app.part !== "" && (
           <div className="mt-5">
-            <p className="text-sm font-medium text-accent">What I built</p>
+            <p className="text-sm font-medium text-accent">
+              {app.status === "live" ? "What I built" : "What I am building"}
+            </p>
             <p className="mt-1 leading-relaxed">{app.part}</p>
           </div>
         )}
-        <div className="mt-auto pt-6">
-          <a
-            href={app.appStoreUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${app.name} on the App Store`}
-            className="group inline-flex items-center gap-1.5 text-sm font-medium underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent"
-          >
-            App Store
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
-        </div>
+        {app.appStoreUrl !== "" && (
+          <div className="mt-auto pt-6">
+            <a
+              href={app.appStoreUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${app.name} on the App Store`}
+              className="group inline-flex items-center gap-1.5 text-sm font-medium underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              App Store
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          </div>
+        )}
       </div>
     </article>
   );

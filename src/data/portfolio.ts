@@ -39,13 +39,16 @@ export interface ProductionApp {
   line: string;
   /** What you built in it, one sentence. Leave "" to hide. */
   part: string;
-  /** Path under public/, e.g. "screenshots/apps/icon.webp". */
+  /** "live" has a store link; "development" is not published yet. */
+  status: "live" | "development";
+  /** Path under public/, e.g. "screenshots/apps/icon.webp". Leave "" to hide. */
   icon: string;
   /** Card picture under public/, 1120 x 700, the first frame of the clip. */
   image: string;
   imageAlt: string;
   /** Card clip under public/ without its ending. Leave "" for a still picture. */
   clip: string;
+  /** Leave "" when the app is not in the store. */
   appStoreUrl: string;
 }
 
@@ -178,6 +181,7 @@ const productionApps: ProductionApp[] = [
     name: "Mahmoud ElFar Market",
     line: "Groceries at the same price as in store, delivered in the slot you choose.",
     part: "Rebuilt key shopping screens in SwiftUI, including search, product details and deals.",
+    status: "live",
     icon: "screenshots/apps/mahmoud-elfar-icon.webp",
     image: "screenshots/apps/mahmoud-elfar-card.webp",
     imageAlt: "The shop's home screen and a list of products",
@@ -188,7 +192,9 @@ const productionApps: ProductionApp[] = [
   {
     name: "TAQA Volt",
     line: "Find a charging station for an electric car, see if it is free, and start charging.",
-    part: "Built charging-station filters by charger and connector type that remember the user's choices.",
+    // Hidden until the line about this app is confirmed.
+    part: "",
+    status: "live",
     icon: "screenshots/apps/taqa-volt-icon.webp",
     image: "screenshots/apps/taqa-volt-card.webp",
     imageAlt: "Charging stations on a map, and a car charging at 50 kW",
