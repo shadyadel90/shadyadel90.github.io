@@ -8,6 +8,7 @@ import {
 } from "../data/portfolio";
 import { useRole } from "../context/RoleContext";
 import { asset } from "../lib/asset";
+import { Clip } from "./Clip";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 import { ArrowUpRight } from "./icons";
@@ -153,13 +154,11 @@ function Badge({ children, live = false }: { children: string; live?: boolean })
 function ProductionAppCard({ app }: { app: ProductionApp }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/40">
-      <img
-        src={asset(app.image)}
-        alt={app.imageAlt}
-        width={1400}
-        height={875}
-        loading="lazy"
-        className="aspect-[8/5] h-auto w-full border-b border-line object-cover"
+      <Clip
+        clip={app.clip}
+        image={app.image}
+        imageAlt={app.imageAlt}
+        name={app.name}
       />
       <div className="flex flex-1 flex-col px-5 py-6 md:px-7">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -177,7 +176,10 @@ function ProductionAppCard({ app }: { app: ProductionApp }) {
         </div>
         <p className="mt-4 leading-relaxed text-text/90">{app.line}</p>
         {app.part !== "" && (
-          <p className="mt-2 text-sm leading-relaxed text-muted">{app.part}</p>
+          <div className="mt-5">
+            <p className="text-sm font-medium text-accent">What I built</p>
+            <p className="mt-1 leading-relaxed">{app.part}</p>
+          </div>
         )}
         <div className="mt-auto pt-6">
           <a
@@ -239,13 +241,12 @@ function ProjectCard({ project }: { project: Project }) {
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/40">
-      <img
-        src={asset(project.image)}
-        alt={project.imageAlt}
-        width={1120}
-        height={700}
-        loading="lazy"
-        className="aspect-[8/5] h-auto w-full border-b border-line object-cover object-top"
+      <Clip
+        clip={project.clip}
+        image={project.image}
+        imageAlt={project.imageAlt}
+        name={project.name}
+        note={project.clipNote}
       />
       <div className="flex flex-1 flex-col px-5 py-5 md:px-6">
         <div className="flex items-center justify-between gap-3">

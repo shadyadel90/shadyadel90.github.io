@@ -37,13 +37,15 @@ export interface ProductionApp {
   name: string;
   /** One short line on what the app does. */
   line: string;
-  /** One short line on your own part. Leave "" to hide. */
+  /** What you built in it, one sentence. Leave "" to hide. */
   part: string;
   /** Path under public/, e.g. "screenshots/apps/icon.webp". */
   icon: string;
-  /** Card picture under public/, 1400 x 875, made from the App Store pictures. */
+  /** Card picture under public/, 1120 x 700, the first frame of the clip. */
   image: string;
   imageAlt: string;
+  /** Card clip under public/ without its ending. Leave "" for a still picture. */
+  clip: string;
   appStoreUrl: string;
 }
 
@@ -56,6 +58,10 @@ export interface Project {
   image: string;
   /** What the picture shows. */
   imageAlt: string;
+  /** Card clip under public/ without its ending. Leave "" for a still picture. */
+  clip: string;
+  /** Small note on the picture, e.g. "Design preview". Leave "" to hide. */
+  clipNote: string;
   /** Leave "" to hide a link. */
   demoUrl: string;
   githubUrl: string;
@@ -149,6 +155,16 @@ export const site = {
   githubUrl: "https://github.com/shadyadel90",
 };
 
+/** Short spoken introduction in the hero. It is a narrator, not Shady's own voice. */
+export const voiceIntro = {
+  /** Audio under public/. Leave "" to hide the player. */
+  file: "audio/intro.mp3",
+  length: "0:21",
+  label: "A short introduction",
+  transcript:
+    "Meet Shady, an iOS developer at Innovitics, working on Mahmoud ElFar Market and TAQA Volt, both live on the App Store. On the side, Shady designs and builds apps like Keepside and Stillwarm: calm, simple, and made with care. Have a look around, and say hello.",
+};
+
 /** Tabs shown in the role switcher — order = left → right. */
 export const roleOptions: RoleOption[] = [
   { id: "ios", label: "iOS Engineer" },
@@ -161,22 +177,22 @@ const productionApps: ProductionApp[] = [
   {
     name: "Mahmoud ElFar Market",
     line: "Groceries at the same price as in store, delivered in the slot you choose.",
-    // TODO(Shady): name what you built or improved in this app.
-    part: "I develop and maintain it at Innovitics.",
+    part: "Rebuilt key shopping screens in SwiftUI, including search, product details and deals.",
     icon: "screenshots/apps/mahmoud-elfar-icon.webp",
     image: "screenshots/apps/mahmoud-elfar-card.webp",
-    imageAlt: "The shop's home screen, and an order tracked on a map",
+    imageAlt: "The shop's home screen and a list of products",
+    clip: "clips/mahmoud-elfar",
     appStoreUrl:
       "https://apps.apple.com/eg/app/mahmoud-elfar-market/id1604071032",
   },
   {
     name: "TAQA Volt",
     line: "Find a charging station for an electric car, see if it is free, and start charging.",
-    // TODO(Shady): name what you built or improved in this app.
-    part: "I develop and maintain it at Innovitics.",
+    part: "Built charging-station filters by charger and connector type that remember the user's choices.",
     icon: "screenshots/apps/taqa-volt-icon.webp",
     image: "screenshots/apps/taqa-volt-card.webp",
     imageAlt: "Charging stations on a map, and a car charging at 50 kW",
+    clip: "clips/taqa-volt",
     appStoreUrl: "https://apps.apple.com/eg/app/taqa-volt/id6478912475",
   },
 ];
@@ -191,6 +207,8 @@ export const projects: Project[] = [
     line: "A tax ledger for freelancers paid in one currency and taxed in another.",
     image: "screenshots/projects/keepside.webp",
     imageAlt: "The amount set aside for tax, and one line of a statement to check",
+    clip: "clips/keepside",
+    clipNote: "Design preview",
     demoUrl: "https://keepside-demo.lessons-brain.workers.dev/",
     githubUrl: "https://github.com/shadyadel90/crossborder-freelancer-ledger",
   },
@@ -198,7 +216,9 @@ export const projects: Project[] = [
     name: "Stillwarm",
     line: "A dispatch desk that moves surplus food to charities, with rules nobody can skip.",
     image: "screenshots/projects/stillwarm.webp",
-    imageAlt: "One question about lentil soup, and the offer ready to approve",
+    imageAlt: "Lentil soup ready to approve, and a charity choosing how many portions to take",
+    clip: "clips/stillwarm",
+    clipNote: "Design preview",
     demoUrl: "https://stillwarm-demo.lessons-brain.workers.dev/",
     githubUrl: "https://github.com/shadyadel90/food-rescue-dispatch",
   },

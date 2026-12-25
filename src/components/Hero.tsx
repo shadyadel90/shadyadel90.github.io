@@ -3,6 +3,7 @@ import { useRole } from "../context/RoleContext";
 import { asset } from "../lib/asset";
 import { Reveal } from "./Reveal";
 import { RoleSwitcher } from "./RoleSwitcher";
+import { VoiceIntro } from "./VoiceIntro";
 import { ArrowDown } from "./icons";
 
 export function Hero() {
@@ -57,6 +58,7 @@ export function Hero() {
             <ArrowDown className="h-3.5 w-3.5" />
           </a>
         </div>
+        <VoiceIntro />
       </Reveal>
     </section>
   );
