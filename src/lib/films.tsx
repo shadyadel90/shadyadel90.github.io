@@ -33,6 +33,9 @@ const SETTLE = 140;
 const SETTLE_SOUND = 350;
 /** Scrolled this far, a film picked by hand gives the sound back to the page. */
 const MOVED_ON = 160;
+/** A phone can show only so many films at once, so there the nearest two play. */
+const SMALL = 900;
+const AT_ONCE = 2;
 /** A tap reaches the page twice, as a touch and as a click: this long is one tap. */
 const ONE_TAP = 500;
 const KEY = "films";
@@ -43,8 +46,9 @@ export interface Film {
   /** It has a track to hear. */
   sound: boolean;
   play: () => void;
-  pause: () => void;
-  /** Speak from the beginning, or go silent. */
+  /** `byHand`: it was stopped by a press, and goes on from here later. */
+  pause: (byHand: boolean) => void;
+  /** Speak, from the beginning unless it was stopped by hand, or go silent. */
   hear: (on: boolean) => void;
   /** Show that a tap brings the sound. */
   ask: (on: boolean) => void;
@@ -214,33 +218,48 @@ class Stage {
     const bottom = window.innerHeight;
     const middle = (TOP + bottom) / 2;
     const near: { entry: Entry; away: number }[] = [];
+    const wanted: { entry: Entry; away: number }[] = [];
 
     for (const entry of this.entries.values()) {
       const rect = entry.film.box.getBoundingClientRect();
       const inView = Math.min(rect.bottom, bottom) - Math.max(rect.top, TOP);
       const seen = rect.height > 0 && inView / rect.height >= ENOUGH;
       if (!seen) entry.wish = null;
-      const on =
-        seen &&
+      if (!seen) continue;
+      const here = { entry, away: Math.abs((rect.top + rect.bottom) / 2 - middle) };
+      if (entry.film.sound) near.push(here);
+      if (
         !document.hidden &&
         entry.wish !== "pause" &&
-        (this.auto || entry.wish === "play");
-      if (on !== entry.on) {
-        entry.on = on;
-        window.clearTimeout(entry.timer);
-        if (!on) entry.film.pause();
-        else if (now) entry.film.play();
-        else entry.timer = window.setTimeout(entry.film.play, SETTLE);
+        (this.auto || entry.wish === "play")
+      ) {
+        wanted.push(here);
       }
-      if (seen && entry.film.sound) {
-        near.push({ entry, away: Math.abs((rect.top + rect.bottom) / 2 - middle) });
-      }
+    }
+
+    if (window.innerWidth < SMALL) {
+      const first = ({ entry }: { entry: Entry }) => (entry.wish === "play" ? 0 : 1);
+      wanted.sort((a, b) => first(a) - first(b) || a.away - b.away).splice(AT_ONCE);
+    }
+    const starting: Entry[] = [];
+    for (const entry of this.entries.values()) {
+      const on = wanted.some((item) => item.entry === entry);
+      if (on === entry.on) continue;
+      entry.on = on;
+      window.clearTimeout(entry.timer);
+      if (on) starting.push(entry);
+      else entry.film.pause(now);
     }
 
     const nearest = this.soundOn && !this.speaking ? this.pick(near) : null;
     // A film stopped by hand stays quiet, and its neighbour does not speak up instead.
     const picked = nearest?.on ? nearest : null;
+    // The one that is heard starts first, with its sound already set.
     this.setHeard(this.unlocked ? picked : null, now);
+    for (const entry of starting) {
+      if (now) entry.film.play();
+      else entry.timer = window.setTimeout(entry.film.play, SETTLE);
+    }
     const asking = this.unlocked ? null : picked;
     if (asking !== this.asking) {
       this.asking?.film.ask(false);

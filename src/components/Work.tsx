@@ -39,7 +39,6 @@ function AppFeature({ app }: { app: ProductionApp }) {
         wideClip={app.wideClip}
         wideImage={app.wideImage}
         name={app.name}
-        note={app.clipNote}
       />
       <div className="feature-text">
         <p className="eyebrow">
@@ -86,7 +85,6 @@ function ProjectItem({ project }: { project: Project }) {
         image={project.image}
         imageAlt={project.imageAlt}
         name={project.name}
-        note={project.clipNote}
       />
       <div>
         <p className="eyebrow">
@@ -96,7 +94,7 @@ function ProjectItem({ project }: { project: Project }) {
         <h3 className="project-line">{project.line}</h3>
         {project.hard !== "" && <p className="body">{project.hard}</p>}
         {project.small !== "" && <p className="small">{project.small}</p>}
-        {project.clipNote !== "" && <p className="small project-note">{project.clipNote}</p>}
+        {project.clipNote !== "" && <p className="small">{project.clipNote}</p>}
         <p className="meta">
           <Out href={project.demoUrl} label="Demo" name={project.name} />
           <Out href={project.githubUrl} label="GitHub" name={project.name} />

@@ -115,6 +115,17 @@ export interface Profile {
 
 export type SectionId = "projects" | "ai" | "work" | "figures";
 
+/** One phone beside the headline. */
+export interface HeroPhone {
+  /** Paths under public/, 720 wide. */
+  clip: string;
+  image: string;
+  name: string;
+  /** Small line under the name. Leave "" to hide. */
+  note: string;
+  alt: string;
+}
+
 /** One tab: the same person and work, told for one kind of reader. */
 export interface View {
   id: "product" | "ios";
@@ -122,6 +133,8 @@ export interface View {
   headline: string;
   sub: string;
   button: { label: string; href: string };
+  /** The two phones at the top. */
+  phones: HeroPhone[];
   /** The sections between the first screen and "Where I've worked", in order. */
   order: SectionId[];
   projectsTitle: string;
@@ -188,19 +201,39 @@ export const figures = {
   note: "From my work on company apps at Innovitics, not from one app.",
 };
 
-/** Real screens of the two company apps, beside the headline on wide screens. */
-export const heroPhones = [
+/** The two company apps at the top of the iOS tab: real screens. */
+const companyPhones: HeroPhone[] = [
   {
     clip: "clips/mahmoud-elfar-phone.mp4",
     image: "screenshots/apps/mahmoud-elfar-phone.webp",
     name: "Mahmoud ElFar Market",
+    note: "",
     alt: "Mahmoud ElFar Market: searching for cheese",
   },
   {
     clip: "clips/taqa-volt-phone.mp4",
     image: "screenshots/apps/taqa-volt-phone.webp",
     name: "TAQA Volt",
+    note: "",
     alt: "TAQA Volt: finding a charger that fits the car",
+  },
+];
+
+/** My own products at the top of the AI product tab: the design previews from their films. */
+const productPhones: HeroPhone[] = [
+  {
+    clip: "clips/keepside-phone.mp4",
+    image: "screenshots/projects/keepside-phone.webp",
+    name: "Keepside",
+    note: "Design preview",
+    alt: "Keepside: the app asks if the number is right before it saves it",
+  },
+  {
+    clip: "clips/stillwarm-phone.mp4",
+    image: "screenshots/projects/stillwarm-phone.webp",
+    name: "Stillwarm",
+    note: "Design preview",
+    alt: "Stillwarm: a person looks the food over and approves it",
   },
 ];
 
@@ -434,6 +467,7 @@ export const views: View[] = [
       label: "See my products",
       href: "#projects",
     },
+    phones: productPhones,
     order: ["projects", "ai", "work", "figures"],
     projectsTitle: "Products I've built",
     skills: ["AI", "AI tools", "Backend", "iPhone", "Engineering"],
@@ -449,6 +483,7 @@ export const views: View[] = [
       label: "See my iPhone apps",
       href: "#work",
     },
+    phones: companyPhones,
     order: ["work", "figures", "projects", "ai"],
     projectsTitle: "Products I build outside work",
     skills: ["iPhone", "Engineering", "AI", "AI tools", "Backend"],

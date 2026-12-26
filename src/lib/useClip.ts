@@ -5,6 +5,11 @@ import { announceSound } from "./sound";
 const VOLUME = 0.7;
 /** After this long a browser that refuses sound has stopped the film. */
 const REFUSED = 150;
+/** Look this often whether a film that should move does move. */
+const LOOK = 700;
+/** Still for this many looks: stuck. A film that is loading gets longer. */
+const STUCK = 2;
+const STUCK_LOADING = 9;
 
 /**
  * One film in its box. The stage in films.tsx says when it plays and when it is
@@ -15,6 +20,9 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const speaking = useRef(false);
+  /** Stopped by hand while it was heard: go on from there. */
+  const held = useRef(false);
+  const watcher = useRef(0);
   const { stage, auto } = useFilms();
   const [playing, setPlaying] = useState(false);
   const [refused, setRefused] = useState(false);
@@ -32,10 +40,9 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
     el.setAttribute("muted", "");
   }, []);
 
-  const start = useCallback(() => {
+  const play = useCallback(() => {
     const el = video.current;
     if (!el || !el.paused) return;
-    setPaused(false);
     el.play()
       .then(() => setRefused(false))
       .catch((error: DOMException) => {
@@ -46,6 +53,60 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
       });
   }, [stage]);
 
+  /**
+   * iPhones sometimes leave a film standing although it says that it plays, for
+   * example right after a pause. So look whether it moves. If not: stop and start
+   * it, then load it again, and last show the play button.
+   */
+  const watch = useCallback(() => {
+    window.clearInterval(watcher.current);
+    const el = video.current;
+    const here = box.current;
+    if (!el || !here) return;
+    let at = el.currentTime;
+    let still = 0;
+    let tries = 0;
+    watcher.current = window.setInterval(() => {
+      if (!stage.isOn(here)) {
+        window.clearInterval(watcher.current);
+        return;
+      }
+      if (el.currentTime !== at) {
+        at = el.currentTime;
+        still = 0;
+        tries = 0;
+        if (!el.paused) {
+          setPlaying(true);
+          setPaused(false);
+        }
+        return;
+      }
+      still += 1;
+      const loading = !el.paused && el.readyState < 3 && el.networkState === 2;
+      if (still < (loading ? STUCK_LOADING : STUCK)) return;
+      still = 0;
+      tries += 1;
+      if (tries > 2) {
+        window.clearInterval(watcher.current);
+        setPlaying(false);
+        setRefused(true);
+        return;
+      }
+      el.pause();
+      if (tries === 2) el.load();
+      // Back at the start is not moving.
+      at = el.currentTime;
+      play();
+    }, LOOK);
+  }, [play, stage]);
+
+  const start = useCallback(() => {
+    play();
+    watch();
+  }, [play, watch]);
+
+  useEffect(() => () => window.clearInterval(watcher.current), []);
+
   useEffect(() => {
     const el = box.current;
     if (!el || !video.current) return;
@@ -53,7 +114,11 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
       box: el,
       sound,
       play: start,
-      pause: () => video.current?.pause(),
+      pause: (byHand) => {
+        held.current = byHand && speaking.current;
+        window.clearInterval(watcher.current);
+        video.current?.pause();
+      },
       hear: (on) => {
         const film = video.current;
         if (!film) return;
@@ -65,7 +130,8 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
           return;
         }
         announceSound(film);
-        if (film.currentTime > 0.3) film.currentTime = 0;
+        if (!held.current && film.currentTime > 0.3) film.currentTime = 0;
+        held.current = false;
         film.volume = VOLUME;
         film.muted = false;
         start();
@@ -87,11 +153,17 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
   useEffect(() => setPaused(false), [auto]);
 
   const toggle = () => {
-    if (!box.current) return;
-    const play = video.current?.paused === true;
-    setPaused(!play);
-    stage.setPlaying(box.current, play);
-    if (play) start();
+    const el = video.current;
+    if (!box.current || !el) return;
+    // By what is on the screen, not by what the browser says: a stuck film says it plays.
+    if (playing) {
+      setPaused(true);
+      stage.setPlaying(box.current, false);
+      return;
+    }
+    if (stage.isOn(box.current) && !el.paused) el.pause();
+    stage.setPlaying(box.current, true);
+    start();
   };
 
   /** Sound on for this film, or off for all of them. */
@@ -105,7 +177,7 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
   const tap = () => {
     if (!box.current) return;
     const wanted = stage.soundOn && (stage.justUnlocked() || !stage.isHeard(box.current));
-    if (video.current?.paused !== true && wanted) {
+    if (playing && wanted) {
       stage.listenTo(box.current);
     } else {
       toggle();
@@ -116,6 +188,7 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
     onPlaying: () => {
       setPlaying(true);
       setRefused(false);
+      setPaused(false);
     },
     onPause: () => {
       setPlaying(false);
@@ -125,7 +198,7 @@ export function useClip({ sound = false }: { sound?: boolean } = {}) {
   };
 
   const resume = () => {
-    if (box.current && stage.isOn(box.current)) start();
+    if (box.current && stage.isOn(box.current)) play();
   };
 
   return {

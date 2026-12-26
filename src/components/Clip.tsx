@@ -9,8 +9,6 @@ interface ClipProps {
   image: string;
   imageAlt: string;
   name: string;
-  /** Small note on the picture, e.g. "Design preview". Leave "" to hide. */
-  note?: string;
   /** Another cut and still for wide screens. */
   wideClip?: string;
   wideImage?: string;
@@ -28,7 +26,6 @@ export function Clip({
   image,
   imageAlt,
   name,
-  note = "",
   wideClip = "",
   wideImage = "",
 }: ClipProps) {
@@ -97,7 +94,6 @@ export function Clip({
           </button>
         </>
       )}
-      {note !== "" && <span className="clip-note">{note}</span>}
     </div>
   );
 }
