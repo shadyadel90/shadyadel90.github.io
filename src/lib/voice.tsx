@@ -8,7 +8,7 @@ import {
 } from "react";
 import { voiceIntro } from "../data/portfolio";
 import { asset } from "./asset";
-import { SOUND_EVENT, announceSound } from "./sound";
+import { SOUND_EVENT, announceSound, announceVoice } from "./sound";
 
 /** The spoken introduction lives above the page, so moving around never stops it. */
 interface Voice {
@@ -29,7 +29,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  // A film with sound pauses the voice. Silent films do not.
+  // Asking a film for its sound pauses the voice. While it speaks, films stay silent.
   useEffect(() => {
     const onSound = (event: Event) => {
       if ((event as CustomEvent<unknown>).detail !== audio.current) audio.current?.pause();
@@ -69,12 +69,17 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
           onPlay={() => {
             setPlaying(true);
             setOpen(true);
+            announceVoice(true);
           }}
-          onPause={() => setPlaying(false)}
+          onPause={() => {
+            setPlaying(false);
+            announceVoice(false);
+          }}
           onEnded={() => {
             setPlaying(false);
             setOpen(false);
             setProgress(0);
+            announceVoice(false);
           }}
           onTimeUpdate={(event) => {
             const { currentTime, duration } = event.currentTarget;

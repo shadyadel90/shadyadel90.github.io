@@ -1,39 +1,44 @@
 import { profile } from "../data/portfolio";
+import { useView } from "../lib/view";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 /** A list, newest first, on a phone. One line of time, in order, on a computer. */
 export function Experience() {
+  const { view } = useView();
   return (
-    <Section id="experience" title="Where I've worked" wideTitle={profile.path.title}>
+    <Section id="experience" title="Where I've worked" wideTitle={view.pathTitle}>
       <div className="jobs small-only">
         {profile.experience.map((entry) => (
           <Reveal key={`${entry.organization}-${entry.role}`}>
             <article className="job">
-              <p className="job-when">
-                <span>{entry.period.replace(" — ", " to ")}</span>
-                <span>{entry.location}</span>
-              </p>
-              <div>
-                <h3 className="job-title">
-                  {entry.role}
-                  <span className="quiet">
-                    {", "}
-                    {entry.organizationUrl === "" ? (
-                      entry.organization
-                    ) : (
-                      <a href={entry.organizationUrl} target="_blank" rel="noreferrer">
-                        {entry.organization}
-                      </a>
-                    )}
-                  </span>
-                </h3>
-                <ul className="points">
-                  {entry.highlights.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
+              <header>
+                <h3 className="job-role">{entry.role}</h3>
+                <p className="job-org">
+                  {entry.organizationUrl === "" ? (
+                    entry.organization
+                  ) : (
+                    <a href={entry.organizationUrl} target="_blank" rel="noreferrer">
+                      {entry.organization}
+                    </a>
+                  )}
+                </p>
+                <dl className="job-facts">
+                  <div>
+                    <dt>When</dt>
+                    <dd>{entry.period.replace(" — ", " to ")}</dd>
+                  </div>
+                  <div>
+                    <dt>Where</dt>
+                    <dd>{entry.location}</dd>
+                  </div>
+                </dl>
+              </header>
+              <ul className="job-points">
+                {entry.highlights.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
             </article>
           </Reveal>
         ))}

@@ -1,20 +1,27 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFilms } from "./films";
+import { announceSound } from "./sound";
+
+const VOLUME = 0.7;
+/** After this long a browser that refuses sound has stopped the film. */
+const REFUSED = 150;
 
 /**
- * One silent film in its box. The stage in films.tsx says when it is its turn.
- * The still picture under it shows whenever the film is not playing, and
+ * One film in its box. The stage in films.tsx says when it plays and when it is
+ * heard. The still picture under it shows whenever the film is not playing, and
  * `waiting` asks for a play button when only a press will start it.
  */
-export function useClip() {
+export function useClip({ sound = false }: { sound?: boolean } = {}) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const speaking = useRef(false);
   const { stage, auto } = useFilms();
   const [playing, setPlaying] = useState(false);
   const [refused, setRefused] = useState(false);
-  /** Paused by hand: it keeps its frame and does not start again by itself. */
+  /** Paused by hand: it keeps its frame. */
   const [paused, setPaused] = useState(false);
-  const held = useRef(false);
+  const [hearing, setHearing] = useState(false);
+  const [asking, setAsking] = useState(false);
 
   // Safari looks for the attribute, and React only sets the property.
   const attach = useCallback((el: HTMLVideoElement | null) => {
@@ -25,60 +32,84 @@ export function useClip() {
     el.setAttribute("muted", "");
   }, []);
 
-  const hold = (on: boolean) => {
-    held.current = on;
-    setPaused(on);
-  };
-
   const start = useCallback(() => {
     const el = video.current;
     if (!el || !el.paused) return;
+    setPaused(false);
     el.play()
       .then(() => setRefused(false))
       .catch((error: DOMException) => {
         // Moved on before it began: not a refusal.
-        if (error?.name !== "AbortError") setRefused(true);
+        if (error?.name === "AbortError") return;
+        if (el.muted) setRefused(true);
+        else stage.lock();
       });
-  }, []);
+  }, [stage]);
 
   useEffect(() => {
     const el = box.current;
     if (!el || !video.current) return;
-    return stage.add(el, (active) => {
-      if (!active) video.current?.pause();
-      else if (!held.current) start();
+    return stage.add({
+      box: el,
+      sound,
+      play: start,
+      pause: () => video.current?.pause(),
+      hear: (on) => {
+        const film = video.current;
+        if (!film) return;
+        speaking.current = on;
+        setHearing(on);
+        if (!on) {
+          film.muted = true;
+          if (stage.isOn(el)) start();
+          return;
+        }
+        announceSound(film);
+        if (film.currentTime > 0.3) film.currentTime = 0;
+        film.volume = VOLUME;
+        film.muted = false;
+        start();
+        window.setTimeout(() => {
+          if (speaking.current && film.paused && stage.isOn(el)) stage.lock();
+        }, REFUSED);
+      },
+      ask: setAsking,
+      allow: () => {
+        const film = video.current;
+        if (!film) return;
+        film.muted = false;
+        film.muted = !speaking.current;
+      },
     });
-  }, [stage, start]);
+  }, [stage, start, sound]);
 
   // The button near the top speaks for every film, also one paused by hand.
-  useEffect(() => hold(false), [auto]);
-
-  /** Play this one, whatever else was playing. */
-  const play = () => {
-    hold(false);
-    if (box.current) stage.choose(box.current, true);
-    start();
-  };
+  useEffect(() => setPaused(false), [auto]);
 
   const toggle = () => {
-    if (video.current?.paused) {
-      play();
-    } else {
-      hold(true);
-      video.current?.pause();
-    }
+    if (!box.current) return;
+    const play = video.current?.paused === true;
+    setPaused(!play);
+    stage.setPlaying(box.current, play);
+    if (play) start();
   };
 
-  const boxEvents = {
-    onPointerEnter: (event: PointerEvent) => {
-      if (event.pointerType === "mouse" && box.current) stage.choose(box.current);
-    },
-    onFocus: () => {
-      if (box.current) stage.choose(box.current);
-    },
-    onClick: () => {
-      if (box.current) stage.choose(box.current);
-    },
+  /** Sound on for this film, or off for all of them. */
+  const toggleSound = () => {
+    if (!box.current) return;
+    if (stage.isHeard(box.current) && !stage.justUnlocked()) stage.silence();
+    else stage.listenTo(box.current);
+  };
+
+  /** On a phone the film itself is the button: the first tap brings the sound, the next one pauses. */
+  const tap = () => {
+    if (!box.current) return;
+    const wanted = stage.soundOn && (stage.justUnlocked() || !stage.isHeard(box.current));
+    if (video.current?.paused !== true && wanted) {
+      stage.listenTo(box.current);
+    } else {
+      toggle();
+    }
   };
 
   const events = {
@@ -86,20 +117,29 @@ export function useClip() {
       setPlaying(true);
       setRefused(false);
     },
-    onPause: () => setPlaying(false),
+    onPause: () => {
+      setPlaying(false);
+      // Changing tabs moves the film within the page, and browsers stop it for that.
+      if (box.current && stage.isOn(box.current)) window.setTimeout(resume, 0);
+    },
+  };
+
+  const resume = () => {
+    if (box.current && stage.isOn(box.current)) start();
   };
 
   return {
     box,
-    boxEvents,
     attach,
-    video,
     events,
     playing,
     /** The film covers its still picture. */
     showing: playing || paused,
     waiting: !playing && (!auto || refused || paused),
-    play,
+    hearing,
+    asking,
     toggle,
+    toggleSound,
+    tap,
   };
 }

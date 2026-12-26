@@ -1,24 +1,25 @@
-import { profile, site } from "../data/portfolio";
+import { site } from "../data/portfolio";
+import { useView } from "../lib/view";
 import { CvLinks } from "./CvLinks";
 import { HeroPhones } from "./HeroPhones";
+import { RoleTabs } from "./RoleTabs";
 import { VoiceIntro } from "./VoiceIntro";
 
 export function Hero() {
+  const { view } = useView();
   return (
     <section id="top" className="hero wrap">
       <div>
         <p className="eyebrow">
           {site.name}
-          <span className="quiet">
-            {" "}
-            · {profile.role}, {site.location}
-          </span>
+          <span className="quiet"> · {site.location}</span>
         </p>
-        <h1 className="display">{profile.hero.headline}</h1>
-        <p className="lead">{profile.hero.sub}</p>
+        <RoleTabs />
+        <h1 className="display">{view.headline}</h1>
+        <p className="lead">{view.sub}</p>
         <div className="actions">
-          <a href="#work" className="button">
-            See my work
+          <a href={view.button.href} className="button">
+            {view.button.label}
           </a>
         </div>
         <VoiceIntro />

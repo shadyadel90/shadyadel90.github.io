@@ -8,13 +8,13 @@ type HeroPhone = (typeof heroPhones)[number];
 
 /** One real app screen in a plain phone, silent. */
 function Phone({ phone }: { phone: HeroPhone }) {
-  const { box, boxEvents, attach, events, showing, waiting, toggle } = useClip();
+  const { box, attach, events, showing, waiting, toggle } = useClip();
   const { auto } = useFilms();
 
   return (
     <figure className="phone-item">
-      <div className="phone" ref={box} {...boxEvents}>
-        <img src={asset(phone.image)} alt={phone.alt} width={720} height={1566} loading="lazy" />
+      <div className="phone" ref={box}>
+        <img src={asset(phone.image)} alt={phone.alt} width={720} height={1566} />
         <video
           ref={attach}
           src={asset(phone.clip)}
@@ -43,7 +43,7 @@ function Phone({ phone }: { phone: HeroPhone }) {
 }
 
 /**
- * Two real screens beside the headline, hidden on small screens, where they load nothing.
+ * Two real screens: beside the headline on a computer, right under it on a phone.
  * The button under them is for every film on the page.
  */
 export function HeroPhones() {
@@ -56,7 +56,7 @@ export function HeroPhones() {
           <Phone key={phone.clip} phone={phone} />
         ))}
       </div>
-      <button type="button" onClick={() => setAuto(!auto)} className="play-all">
+      <button type="button" onClick={() => setAuto(!auto)} className="button-soft play-all">
         {auto ? <Pause className="icon-m" /> : <Play className="icon-m" />}
         {auto ? "Pause films" : "Play films"}
       </button>

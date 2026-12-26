@@ -1,7 +1,7 @@
 /* ============================================================================
    PORTFOLIO CONTENT: the only file you need to edit.
 
-   • First screen        → `hero` in `profile`.
+   • The two tabs        → `views` (words, order of sections and skills).
    • Big figures         → `figures`.
    • Company apps        → `productionApps` (order = display order).
    • My own projects     → `projects`.
@@ -30,10 +30,7 @@ export interface ProductionApp {
   kind: string;
   /** The one thing to remember: a problem I beat. "\n" is a new line on a computer. */
   headline: string;
-  /** Two or three short proof points. Released work of mine only. */
-  points: string[];
-  /** The same on a computer: one strong sentence, then what else in it is mine. */
-  lead: string;
+  /** What I built in it, two or three words each. Released work of mine only. */
   pieces: string[];
   /** Whose app it is, so that nobody takes it for a product of mine. */
   team: string;
@@ -103,27 +100,35 @@ export interface SkillGroup {
 }
 
 export interface Profile {
-  /** Small line above the headline. */
-  role: string;
-  hero: {
-    /** Who I am and why to stay, in one breath. */
-    headline: string;
-    sub: string;
-  };
   productionApps: ProductionApp[];
   experience: ExperienceEntry[];
   skills: SkillGroup[];
-  path: { title: string; steps: PathStep[] };
+  path: { steps: PathStep[] };
   about: {
     /** On a computer the section is these two sentences alone, large. */
     statement: string[];
     paragraphs: string[];
     facts: { label: string; value: string }[];
   };
-  contact: {
-    heading: string;
-    blurb: string;
-  };
+  contact: { heading: string };
+}
+
+export type SectionId = "projects" | "ai" | "work" | "figures";
+
+/** One tab: the same person and work, told for one kind of reader. */
+export interface View {
+  id: "product" | "ios";
+  tab: string;
+  headline: string;
+  sub: string;
+  button: { label: string; href: string };
+  /** The sections between the first screen and "Where I've worked", in order. */
+  order: SectionId[];
+  projectsTitle: string;
+  /** Skill groups by category, in order. */
+  skills: string[];
+  pathTitle: string;
+  contact: string;
 }
 
 /* -------------------------------------------------------- shared / site -- */
@@ -150,8 +155,8 @@ export const voiceIntro = {
 
 /** The two CVs, each one press away. `file` is inside public/. */
 export const cvs = [
-  { label: "iOS engineer", file: "Shady-Adel-iOS-CV.pdf" },
-  { label: "AI product", file: "Shady-Adel-AI-Product-Engineer-CV.pdf" },
+  { view: "product", label: "AI product", file: "Shady-Adel-AI-Product-Engineer-CV.pdf" },
+  { view: "ios", label: "iOS", file: "Shady-Adel-iOS-CV.pdf" },
 ];
 
 export const figures = {
@@ -203,14 +208,8 @@ const productionApps: ProductionApp[] = [
   {
     name: "Mahmoud ElFar Market",
     kind: "Groceries",
-    headline: "When a payment fails,\nthe order doesn't have to.",
-    points: [
-      "I built the way back: pick another way to pay before the time runs out.",
-      "Search and the product page are mine too.",
-      "So are sign-up, your profile and your addresses.",
-    ],
-    lead: "I built the way back: another way to pay, before the time runs out.",
-    pieces: ["Search", "Product page", "Sign-up", "Profile", "Addresses"],
+    headline: "Scan it or type it.\nThere it is.",
+    pieces: ["Barcode search", "Product page", "Sign-up", "Addresses", "Payment recovery"],
     team: "Company app, team work at Innovitics",
     image: "screenshots/apps/mahmoud-elfar-card.webp",
     wideImage: "screenshots/apps/mahmoud-elfar-scene.webp",
@@ -224,14 +223,8 @@ const productionApps: ProductionApp[] = [
   {
     name: "TAQA Volt",
     kind: "Electric car charging",
-    headline: "Tell it your plug once.\nIt remembers.",
-    points: [
-      "I built the filter that keeps your charger and connector for next time.",
-      "The wallet top-up is mine too: an amount, a saved card, done.",
-      "Adding a car got quicker, with a search for the brand.",
-    ],
-    lead: "I built the filter that keeps your charger and connector for next time.",
-    pieces: ["Wallet top-up", "Adding a car", "Brand search"],
+    headline: "Find a charger, plug in,\npay from your wallet.",
+    pieces: ["Charger filter", "Adding a car", "Refund requests", "Wallet"],
     team: "Company app, team work at Innovitics",
     image: "screenshots/apps/taqa-volt-card.webp",
     wideImage: "screenshots/apps/taqa-volt-scene.webp",
@@ -245,7 +238,7 @@ const productionApps: ProductionApp[] = [
 
 /** My own projects (order = display order). */
 export const projectsIntro =
-  "Ideas I wanted to see working. The data in them is made up.";
+  "My own ideas, and one built with a team. The data in them is made up.";
 
 export const projects: Project[] = [
   {
@@ -307,11 +300,11 @@ export const projects: Project[] = [
 export const withAi = {
   title: "AI helps me build. The decisions are mine.",
   titleLines: ["AI helps me build.", "The decisions are mine."],
-  lead: "I pick the model for the job, give each one what it does best, and read what it writes before it goes anywhere.",
+  lead: "I plan it and design it. AI agents do the heavy lifting, and I check the work.",
   lines: [
-    "I pick the model for the job: a strong one for hard problems, a cheap one for simple ones.",
-    "I read what it writes before it goes anywhere.",
-    "Claude, Codex, Cursor and Gemini, each for what it does best.",
+    "I plan it and design it first.",
+    "AI agents do the heavy lifting, each model where it's strongest.",
+    "I check the work before it goes anywhere.",
   ],
 };
 
@@ -342,11 +335,6 @@ const beyondEngineering = {
 /* ------------------------------------------------------------- the page -- */
 
 export const profile: Profile = {
-  role: "iOS engineer",
-  hero: {
-    headline: "I'm Shady. I build iPhone apps, and AI products of my own.",
-    sub: "Fast to open, easy to use. The hard part is mine, so it isn't yours.",
-  },
   productionApps,
   experience: [
     {
@@ -387,13 +375,13 @@ export const profile: Profile = {
     },
   ],
   skills: [
+    { category: "AI", items: ["LLM features", "Agents", "MCP", "Prompt engineering"] },
+    { category: "AI tools", items: ["Claude", "Codex", "Cursor", "Gemini"] },
     { category: "iPhone", items: ["Swift", "SwiftUI", "UIKit", "Combine", "Objective-C"] },
-    { category: "Structure", items: ["MVVM-C", "VIPER", "SOLID", "Concurrency"] },
-    { category: "Testing and shipping", items: ["Unit tests", "UI tests", "Git", "CI/CD"] },
-    { category: "AI", items: ["Claude", "Codex", "Cursor", "Gemini", "MCP", "Agents"] },
+    { category: "Engineering", items: ["MVVM-C", "VIPER", "SOLID", "Concurrency", "Unit and UI tests", "CI/CD"] },
+    { category: "Backend", items: ["Node.js", "TypeScript", "PostgreSQL", "Docker"] },
   ],
   path: {
-    title: "From the army to the App Store.",
     steps: [
       {
         year: "2015",
@@ -425,13 +413,46 @@ export const profile: Profile = {
         organization: "Innovitics",
         organizationUrl: "https://www.innovitics.com/en",
         period: "Dec 2024 to today",
-        text: "I build and look after 3+ iPhone apps. They got faster and easier to change, and AI is part of how we build.",
+        text: "I build and look after 3+ iPhone apps with a team, and brought AI into how we build.",
       },
     ],
   },
   about: beyondEngineering,
-  contact: {
-    heading: "Let's talk.",
-    blurb: "Have an app, an idea or a job in mind? Write to me.",
-  },
+  contact: { heading: "Let's talk." },
 };
+
+/* ---------------------------------------------------------- the two tabs -- */
+
+/** The first one opens by itself. A link ending in ?ios opens the other. */
+export const views: View[] = [
+  {
+    id: "product",
+    tab: "AI Product Engineer",
+    headline: "I'm Shady. I turn ideas into products.",
+    sub: "With AI beside me, and real iOS engineering behind me.",
+    button: {
+      label: "See my products",
+      href: "#projects",
+    },
+    order: ["projects", "ai", "work", "figures"],
+    projectsTitle: "Products I've built",
+    skills: ["AI", "AI tools", "Backend", "iPhone", "Engineering"],
+    pathTitle: "From the army to building products.",
+    contact: "Have an idea you want to see working, or a role in mind? Write to me.",
+  },
+  {
+    id: "ios",
+    tab: "Software Engineer - iOS",
+    headline: "I'm Shady. I build iPhone apps that open fast and feel easy.",
+    sub: "Groceries and car charging, live on the App Store.",
+    button: {
+      label: "See my iPhone apps",
+      href: "#work",
+    },
+    order: ["work", "figures", "projects", "ai"],
+    projectsTitle: "Products I build outside work",
+    skills: ["iPhone", "Engineering", "AI", "AI tools", "Backend"],
+    pathTitle: "From the army to the App Store.",
+    contact: "Have an iPhone app or a role in mind? Write to me.",
+  },
+];

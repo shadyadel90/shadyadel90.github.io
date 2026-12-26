@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
 import { asset } from "../lib/asset";
 import { useClip } from "../lib/useClip";
-import { SOUND_EVENT, announceSound } from "../lib/sound";
 import { Pause, Play, SoundOff, SoundOn } from "./icons";
 
 interface ClipProps {
@@ -22,7 +20,7 @@ interface ClipProps {
 const WIDE = "(min-width: 900px)";
 
 /**
- * A still picture that comes alive when it is its turn, silent until asked.
+ * A still picture that comes alive on screen, with sound when it is its turn.
  * The picture is always there, so a clip that cannot play is never an empty box.
  */
 export function Clip({
@@ -34,35 +32,14 @@ export function Clip({
   wideClip = "",
   wideImage = "",
 }: ClipProps) {
-  const { box, boxEvents, attach, video, events, playing, showing, waiting, play, toggle } =
-    useClip();
-  const [sound, setSound] = useState(false);
-
-  // One sound at a time on the page.
-  useEffect(() => {
-    const onSound = (event: Event) => {
-      const el = video.current;
-      if (!el || (event as CustomEvent<unknown>).detail === el) return;
-      el.muted = true;
-      setSound(false);
-    };
-    window.addEventListener(SOUND_EVENT, onSound);
-    return () => window.removeEventListener(SOUND_EVENT, onSound);
-  }, [video]);
-
-  const toggleSound = () => {
-    const el = video.current;
-    if (!el) return;
-    const next = !sound;
-    if (next) announceSound(el);
-    el.volume = 0.6;
-    el.muted = !next;
-    setSound(next);
-    if (next && el.paused) play();
-  };
+  const film = useClip({ sound: true });
+  const { playing, showing, waiting, hearing, asking } = film;
 
   return (
-    <div ref={box} className={wideClip === "" ? "clip" : "clip clip-scene"} {...boxEvents}>
+    <div
+      ref={film.box}
+      className={`clip ${wideClip === "" ? "" : "clip-scene"} ${asking && playing ? "is-asking" : ""}`}
+    >
       <picture>
         {wideImage !== "" && <source srcSet={asset(wideImage)} media={WIDE} />}
         <img src={asset(image)} alt={imageAlt} className="clip-media" />
@@ -70,19 +47,14 @@ export function Clip({
       {clip !== "" && (
         <>
           <video
-            ref={attach}
+            ref={film.attach}
             muted
             loop
             playsInline
             preload="none"
             aria-hidden="true"
-            className={`clip-media clip-video ${showing ? "is-on" : ""}`}
-            {...events}
-            onPause={() => {
-              events.onPause();
-              if (video.current) video.current.muted = true;
-              setSound(false);
-            }}
+            className={`clip-media clip-video ${showing ? "is-on" : ""} ${hearing ? "is-heard" : ""}`}
+            {...film.events}
           >
             <source
               src={asset(`${clip}-small.mp4`)}
@@ -95,7 +67,7 @@ export function Clip({
           {waiting && (
             <button
               type="button"
-              onClick={toggle}
+              onClick={film.toggle}
               aria-label={`Play the film: ${name}`}
               className="clip-start"
             >
@@ -106,24 +78,23 @@ export function Clip({
           {playing && (
             <button
               type="button"
-              onClick={toggle}
+              onClick={() => (window.matchMedia(WIDE).matches ? film.toggle() : film.tap())}
               aria-label={`Pause the film: ${name}`}
               className="clip-pause"
             >
               <Pause className="icon-m" />
             </button>
           )}
-          <div className="clip-controls">
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-pressed={sound}
-              aria-label={`${sound ? "Turn music off" : "Turn music on"}: ${name}`}
-              className="clip-button"
-            >
-              {sound ? <SoundOn className="icon-m" /> : <SoundOff className="icon-m" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={film.toggleSound}
+            aria-pressed={hearing}
+            aria-label={`${hearing ? "Turn sound off" : "Turn sound on"}: ${name}`}
+            className="clip-button"
+          >
+            {hearing ? <SoundOn className="icon-m" /> : <SoundOff className="icon-m" />}
+            {asking && playing && <span>Tap for sound</span>}
+          </button>
         </>
       )}
       {note !== "" && <span className="clip-note">{note}</span>}

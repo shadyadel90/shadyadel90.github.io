@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { site } from "../data/portfolio";
+import { useView } from "../lib/view";
 import { CvLinks } from "./CvLinks";
 
-const links = [
-  { label: "Work", href: "#work" },
-  { label: "Projects", href: "#projects" },
+const products = { label: "Products", href: "#projects" };
+const apps = { label: "iPhone apps", href: "#work" };
+const rest = [
   { label: "Experience", href: "#experience" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
@@ -12,6 +13,8 @@ const links = [
 
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const { view } = useView();
+  const links = view.id === "ios" ? [apps, products, ...rest] : [products, apps, ...rest];
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";

@@ -6,6 +6,7 @@ import {
   type ProductionApp,
   type Project,
 } from "../data/portfolio";
+import { useSkills, useView } from "../lib/view";
 import { Clip } from "./Clip";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -19,7 +20,7 @@ function Out({ href, label, name }: { href: string; label: string; name: string 
       target="_blank"
       rel="noreferrer"
       aria-label={`${name}: ${label}`}
-      className="link"
+      className="button-soft"
     >
       {label}
       <ArrowUpRight className="icon-s" />
@@ -27,7 +28,7 @@ function Out({ href, label, name }: { href: string; label: string; name: string 
   );
 }
 
-/** One company app: the problem I beat first, then the proof. */
+/** One company app: what it does for you, then what in it is mine. */
 function AppFeature({ app }: { app: ProductionApp }) {
   return (
     <article className="feature">
@@ -46,14 +47,8 @@ function AppFeature({ app }: { app: ProductionApp }) {
           <span className="quiet"> · {app.kind}</span>
         </p>
         <h3 className="headline">{app.headline}</h3>
-        <ul className="points small-only">
-          {app.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-        <p className="feature-lead wide-only">{app.lead}</p>
-        <ul className="pieces wide-only">
-          <li className="quiet">Also mine</li>
+        <ul className="pieces">
+          <li className="quiet">I built</li>
           {app.pieces.map((piece) => (
             <li key={piece}>{piece}</li>
           ))}
@@ -67,11 +62,11 @@ function AppFeature({ app }: { app: ProductionApp }) {
   );
 }
 
-function CompanyApps() {
+export function CompanyApps() {
   if (profile.productionApps.length === 0) return null;
 
   return (
-    <Section id="work" title="Apps I work on" className="wrap">
+    <Section id="work" title="iPhone apps" className="wrap">
       <div className="features">
         {profile.productionApps.map((app) => (
           <Reveal key={app.name}>
@@ -111,13 +106,14 @@ function ProjectItem({ project }: { project: Project }) {
   );
 }
 
-function OwnProjects() {
+export function OwnProjects() {
+  const { view } = useView();
   if (projects.length === 0) return null;
 
   return (
     <Section
       id="projects"
-      title="Things I build outside work"
+      title={view.projectsTitle}
       intro={projectsIntro}
       className="wrap"
     >
@@ -133,17 +129,16 @@ function OwnProjects() {
 }
 
 /** On a phone three short lines. On a computer one panel, with the tools beside the words. */
-function WithAi() {
+export function WithAi() {
+  const skills = useSkills();
   return (
     <Section id="ai" title={withAi.title} wideTitle={withAi.title} className="with-ai wrap">
       <Reveal className="small-only">
-        <ul className="three">
+        <ol className="three">
           {withAi.lines.map((line) => (
-            <li key={line} className="body">
-              {line}
-            </li>
+            <li key={line}>{line}</li>
           ))}
-        </ul>
+        </ol>
       </Reveal>
       <Reveal className="build wide-only">
         <div>
@@ -155,7 +150,7 @@ function WithAi() {
           <p className="build-lead">{withAi.lead}</p>
         </div>
         <dl className="tools">
-          {profile.skills.map((group) => (
+          {skills.map((group) => (
             <div key={group.category}>
               <dt>{group.category}</dt>
               <dd>{group.items.join(", ")}</dd>
@@ -164,16 +159,5 @@ function WithAi() {
         </dl>
       </Reveal>
     </Section>
-  );
-}
-
-/** The company apps first, then my own projects. */
-export function Work() {
-  return (
-    <>
-      <CompanyApps />
-      <OwnProjects />
-      <WithAi />
-    </>
   );
 }
