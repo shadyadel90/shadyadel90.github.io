@@ -13,7 +13,9 @@ export function RoleTabs() {
           aria-pressed={item.id === view.id}
           onClick={() => choose(item.id)}
         >
-          {item.tab}
+          <span className="role-name" data-name={item.tab}>
+            {item.tab}
+          </span>
         </button>
       ))}
     </div>
