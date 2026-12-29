@@ -4,14 +4,14 @@ import { Reveal } from "./Reveal";
 
 const DURATION = 1100;
 
-/** The number counts up once when it comes into view. It is right without motion too. */
+/** The number counts up once when it comes into view. It is right without motion too. A 1 has nothing to count. */
 function Count({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [value, setValue] = useState(to);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || to <= 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {

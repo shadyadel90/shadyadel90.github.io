@@ -176,9 +176,9 @@ export const figures = {
   title: "Numbers you can feel.",
   items: [
     {
-      before: "About",
-      value: 800,
-      unit: " ms",
+      before: "Almost",
+      value: 1,
+      unit: " second",
       what: "faster to open",
       feels: "You tap, and you wait less.",
     },
@@ -332,44 +332,31 @@ export const projects: Project[] = [
 export const withAi = {
   title: "AI helps me build. The decisions are mine.",
   titleLines: ["AI helps me build.", "The decisions are mine."],
-  lead: "I plan it and design it. AI agents do the heavy lifting, and I check the work.",
-  lines: [
-    "I plan it and design it first.",
-    "AI agents do the heavy lifting, each model where it's strongest.",
-    "I check the work before it goes anywhere.",
-  ],
-  /** The words in the moving picture. Five jobs, in two groups: the first two, and the rest. */
+  lead: "I start with an idea. AI helps me make it. I check it before people use it.",
+  lines: ["I start with an idea.", "AI helps me make it.", "I check it before people use it."],
+  /** The words in the moving picture: four steps in a row. "\n" is where a long one may break. */
   picture: {
-    jobs: ["Plan", "Design", "Code", "Tests", "Docs"],
-    agents: "AI agents",
-    check: "My check",
-    live: "Live",
+    steps: ["My idea", "AI helps", "I check", "People\nuse it"],
     /** What the picture shows, for people who don't see it. */
-    alt: "A diagram: Plan and Design, then Code, Tests and Docs, lead to the AI agents. Their work waits at a gate, My check, and I open it. Then it is Live.",
+    alt: "Four steps in a row: My idea, AI helps, I check, People use it. A light goes from my idea to the AI. Then it waits at a closed gate until I check it. The gate opens, and people use it.",
   },
 };
 
+/** Only what is said nowhere else: the army and Mashrou' Siin are told in `experience`. */
 const beyondEngineering = {
   statement: [
     "I like people as much as code.",
     "Give me a hard problem. I'll take it apart, understand it, and make it better.",
   ],
   paragraphs: [
-    "I didn't start in software. I was an army officer first. It taught me to stay calm and own the result.",
-    "I like people as much as code. At Mashrou' Siin I help others find their next step.",
+    "I like people as much as code.",
     "Give me a hard problem. I'll take it apart, understand it, and make it better.",
   ],
   facts: [
-    { label: "Location", value: "Egypt" },
     {
       label: "Education",
       value: "BSc Computer Science, Kafr El-Shiekh University (2015 to 2019)",
     },
-    {
-      label: "Service",
-      value: "First Lieutenant, Egyptian Armed Forces (2019 to 2022)",
-    },
-    { label: "Community", value: "Community Manager, Mashrou' Siin" },
   ],
 };
 
@@ -398,7 +385,7 @@ export const profile: Profile = {
       period: "Nov 2024 — Present",
       highlights: [
         "A tech community of 500+ people in 5+ cities. I help run it.",
-        "I helped with 50+ workshops and meetups.",
+        "I helped with 50+ workshops and meetups, and I help others find their next step.",
         "What we made was seen 250,000+ times.",
       ],
     },
@@ -412,6 +399,7 @@ export const profile: Profile = {
         "I led about 40 people, often under pressure.",
         "I planned the work and made sure it happened on time.",
         "I trained new people.",
+        "It taught me to stay calm and own the result.",
       ],
     },
   ],
