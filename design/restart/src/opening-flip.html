@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en" data-tab="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shady Adel, AI Product Engineer</title>
+<meta name="theme-color" content="#6E0F33">
+<style>
+@font-face {
+  font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+  src: url("{{asset:design/restart/src/fonts/archivo.woff2}}") format("woff2");
+}
+
+/* ---- Colour: two faces of one disc. The iOS tab turns them over. ---- */
+:root, .as-product { --ground: #6E0F33; --ink: #FFC9DB; }
+:root[data-tab="ios"], .as-ios { --ground: #FFC9DB; --ink: #6E0F33; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Archivo, "Arial Narrow", sans-serif; font-stretch: 88%; font-weight: 500;
+  color: var(--ink); background: var(--ground); line-height: 1.3;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+ul, ol { list-style: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.skip { position: absolute; left: 0; top: -80px; z-index: 9; background: var(--ink); color: var(--ground); padding: 14px 20px; }
+.skip:focus { top: 0; }
+
+/* ---- A wall: canvas underneath, words in areas cut out of the grid.
+        --p is the disc pitch, --ox the grid's offset. Both come from the script. ---- */
+.wall { position: relative; overflow: hidden; touch-action: pan-y; --p: 12px; --ox: 0px; --pad: calc(var(--p) * 3 + var(--ox)); }
+.wall canvas { position: absolute; top: 0; left: var(--ox); display: block; }
+.ui { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; color: var(--ink); }
+.ui a, .ui button { pointer-events: auto; }
+.ghost, .ghost * { pointer-events: none !important; }
+
+/* Bar */
+.bar { display: flex; justify-content: space-between; align-items: flex-start; }
+.name, .links { height: calc(var(--p) * 6); display: flex; align-items: center; font-size: 17px; white-space: nowrap; }
+.name { padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: calc(var(--p) * 2); font-weight: 700; }
+.links { padding: 0 calc(var(--pad) - 10px) 0 calc(var(--p) * 2 - 10px); }
+.links ul { display: flex; align-items: center; }
+.links a { display: flex; align-items: center; height: 44px; padding: 0 10px; text-decoration: none; }
+.links a:hover, .band a:hover, .sheet a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.links .cv { padding-left: 14px; }
+.menu { display: none; height: calc(var(--p) * 7); padding: 0 max(var(--pad), env(safe-area-inset-right)) 0 calc(var(--p) * 2); font-weight: 700; font-size: 17px; align-items: center; }
+
+/* Tabs and the caption of the picture on the wall */
+.ledge { display: flex; justify-content: space-between; align-items: flex-end; }
+.tabs { display: flex; height: max(calc(var(--p) * 6), calc(44px + var(--p))); padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: calc(var(--p) * 2); padding-top: var(--p); }
+.tabs button { height: 100%; padding: 0 18px; font-size: 18px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 2px var(--ink); }
+.tabs button + button { margin-left: -2px; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.tabs button:focus-visible { position: relative; z-index: 1; }
+.cap { max-width: 460px; padding: calc(var(--p) * 1) var(--pad) calc(var(--p) * .5) calc(var(--p) * 2); font-size: 17px; line-height: 1.25; opacity: 0; }
+.cap.on { opacity: 1; transition: opacity .2s; }
+.cap b { font-weight: 800; display: block; }
+.cap small { font-size: 14px; display: block; margin-top: 2px; }
+
+/* Headline: one plate per line, so that the wall steps around the words */
+h1, .big, .title { font-stretch: 62%; font-weight: 850; letter-spacing: -.012em; }
+.line { display: block; width: max-content; white-space: nowrap; padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: calc(var(--p) * 2); }
+
+/* Sub line, main button, motion button */
+.act { display: flex; align-items: center; gap: calc(var(--p) * 2); padding: calc(var(--p) * 1) max(var(--pad), env(safe-area-inset-right)) calc(var(--p) * 2) max(var(--pad), env(safe-area-inset-left)); }
+.sub { flex: 1; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.main { display: flex; align-items: center; justify-content: center; height: max(calc(var(--p) * 5), 52px); padding: 0 32px; background: var(--ink); color: var(--ground); font-size: 21px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.main:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.main:active, .round:active { transform: scale(.97); }
+.round { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--ink); }
+.round svg { width: 20px; height: 20px; fill: currentColor; }
+.round .go { display: none; }
+.round.is-off .go { display: block; }
+.round.is-off .stop { display: none; }
+
+/* ---- Story and CVs: the other face of the disc ---- */
+.band { background: var(--ink); color: var(--ground); transition: background-color .3s .25s, color .3s .25s; padding: 20px max(36px, env(safe-area-inset-right)) 20px max(36px, env(safe-area-inset-left)); font-size: 18px; }
+.row { display: flex; align-items: center; gap: 24px; }
+.talk { display: flex; align-items: center; gap: 14px; font-weight: 800; white-space: nowrap; min-height: 56px; text-align: left; }
+.talk .round { box-shadow: none; background: var(--ground); color: var(--ink); transition: background-color .3s .25s, color .3s .25s; }
+.track { position: relative; flex: 1; min-width: 0; height: 44px; }
+.track ol { display: flex; justify-content: space-between; align-items: center; height: 100%; }
+.track li { width: min(14px, 1.9%); aspect-ratio: 1; border-radius: 50%; background: currentColor; opacity: .28; transform: rotate(-45deg) scaleX(1); }
+.track li.on { opacity: 1; animation: turn .32s linear; }
+@keyframes turn { 0% { opacity: .28; transform: rotate(-45deg) scaleX(1); } 49% { opacity: .28; } 50% { opacity: 1; transform: rotate(-45deg) scaleX(.08); } 100% { transform: rotate(-45deg) scaleX(1); } }
+.track input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; touch-action: pan-y; }
+.track:has(input:focus-visible) { outline: 3px solid; outline-offset: 4px; }
+.cvs { display: flex; align-items: center; white-space: nowrap; }
+.cvs a, .band summary { display: flex; align-items: center; min-height: 48px; min-width: 44px; padding: 0 10px; font-weight: 800; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.band summary { padding: 0; cursor: pointer; text-decoration: underline; width: max-content; list-style: none; }
+.band summary::-webkit-details-marker { display: none; }
+.read { flex: none; }
+.words { padding: 28px 0 24px; display: grid; gap: 16px; max-width: 34em; font-size: 21px; line-height: 1.45; }
+.words[hidden] { display: none; }
+
+/* ---- How I work ---- */
+#how .ui { justify-content: space-between; }
+.title { padding-top: calc(var(--p) * 1); }
+#how .line { padding-top: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); }
+.steps button { position: relative; width: 100%; height: 100%; min-height: calc(var(--p) * 11); display: flex; gap: 16px; align-items: flex-start; text-align: left; padding: calc(var(--p) * 1.5) calc(var(--p) * 2) calc(var(--p) * 1.5) var(--pad); font-size: 23px; line-height: 1.2; font-weight: 600; }
+.steps b { font-stretch: 62%; font-weight: 850; font-size: 72px; line-height: .8; }
+.steps [aria-current="step"] { background: var(--ink); color: var(--ground); }
+.steps i { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 0; }
+
+/* ---- Menu on a phone ---- */
+.sheet { position: fixed; inset: 0; z-index: 5; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: var(--ink); color: var(--ground); padding: 0 20px 24px; overflow: auto; }
+.sheet::backdrop { background: none; }
+.sheet[open] { display: flex; flex-direction: column; justify-content: space-between; animation: open .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes open { from { clip-path: circle(0 at 92% 24px); } to { clip-path: circle(150% at 92% 24px); } }
+.sheet button { align-self: flex-end; min-height: 48px; min-width: 60px; font-weight: 700; font-size: 17px; }
+.sheet li a { display: flex; align-items: center; min-height: 48px; font-stretch: 62%; font-weight: 850; font-size: clamp(38px, 9.4svh, 66px); line-height: 1; text-decoration: none; letter-spacing: -.01em; }
+.sheet .cvs { font-size: 18px; margin-top: 20px; }
+
+/* ---- Narrow and short screens ---- */
+@media (max-width: 1099px) {
+  .links { display: none; }
+  .menu { display: flex; }
+  .name { height: calc(var(--p) * 7); }
+  .row { flex-wrap: wrap; gap: 8px 24px; }
+  .track { flex-basis: 60%; }
+}
+@media (max-width: 699px) {
+  .wall { --pad: calc(var(--p) * 2 + var(--ox)); }
+  .ledge { flex-direction: column-reverse; align-items: flex-start; }
+  .tabs { height: calc(var(--p) * 8); padding-right: var(--p); }
+  .tabs button { font-size: clamp(14px, 4.1vw, 17px); padding: 0 clamp(8px, 2.6vw, 12px); font-stretch: 78%; }
+  .cap { max-width: 100%; font-size: 14px; line-height: 1.2; padding: calc(var(--p) * 1) calc(var(--p) * 1.5) 0 var(--pad); font-stretch: 82%; }
+  .cap b { display: inline; } .cap small { font-size: 12.5px; margin: 0; }
+  .act { flex-wrap: wrap; gap: 12px; padding-top: 6px; padding-bottom: 16px; }
+  .sub { flex: 0 0 100%; font-size: 17px; font-stretch: 80%; }
+  .main { flex: 1; height: 52px; font-size: 19px; }
+  .act .round { width: 52px; height: 52px; }
+  .band { padding: 20px 16px; }
+  .track { flex-basis: 100%; }
+  .cvs { margin-left: -2px; }
+  .cvs a:last-child { padding-right: 0; }
+  .steps { grid-template-columns: 1fr; }
+  .steps button { min-height: 0; height: calc(var(--p) * 8); align-items: center; padding-block: 0; font-size: 16.5px; font-stretch: 82%; line-height: 1.15; }
+  .steps b { font-size: 42px; width: 22px; }
+  .steps i { height: 4px; }
+}
+@media (max-height: 480px) and (min-width: 700px) {
+  .sub { font-size: 18px; }
+  .main, .act .round { height: 48px; } .act .round { width: 48px; }
+  .steps button { font-size: 16px; min-height: 0; } .steps b { font-size: 40px; }
+  .cap { font-size: 14px; } .cap small { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#how">Skip to how I work</a>
+
+<header class="wall" id="top">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ui">
+    <div class="bar">
+      <p class="name" data-cut>Shady Adel · Egypt</p>
+      <nav class="links" data-cut aria-label="Main"><ul>
+        <li><a href="https://shadyadel90.github.io/#projects">Products</a></li>
+        <li><a href="https://shadyadel90.github.io/#work">iPhone apps</a></li>
+        <li><a href="https://shadyadel90.github.io/#experience">Experience</a></li>
+        <li><a href="https://shadyadel90.github.io/#about">About</a></li>
+        <li><a href="https://shadyadel90.github.io/#contact">Contact</a></li>
+        <li class="cv">CV:</li>
+        <li><a href="https://shadyadel90.github.io/Shady-Adel-AI-Product-Engineer-CV.pdf">AI product</a></li>
+        <li><a href="https://shadyadel90.github.io/Shady-Adel-iOS-CV.pdf">iOS</a></li>
+      </ul></nav>
+      <button class="menu" data-cut type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
+    </div>
+    <div class="foot">
+      <div class="ledge">
+        <div class="tabs" data-cut role="group" aria-label="Two ways to see my work">
+          <button type="button" data-view="product" aria-pressed="true">AI Product Engineer</button>
+          <button type="button" data-view="ios" aria-pressed="false">Software Engineer - iOS</button>
+        </div>
+        <p class="cap" data-cap></p>
+      </div>
+      <h1></h1>
+      <div class="act" data-cut>
+        <p class="sub"></p>
+        <a class="main" data-main href="https://shadyadel90.github.io/#projects">See my products</a>
+        <button class="round" type="button" data-pause aria-label="Pause motion">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="stop" d="M3 2h5v16H3zM12 2h5v16h-5z"/><path class="go" d="M4 1l14 9-14 9z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-label="My story and CV">
+  <div class="row">
+    <button class="talk" type="button" data-voice aria-pressed="false">
+      <span class="round is-off"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="stop" d="M3 2h5v16H3zM12 2h5v16h-5z"/><path class="go" d="M4 1l14 9-14 9z"/></svg></span>
+      <span>Hear my story · 0:42</span>
+    </button>
+    <div class="track"><ol aria-hidden="true"></ol><input type="range" min="0" max="42" step="1" value="0" aria-label="Place in the story, in seconds"></div>
+    <details class="read"><summary>Read it instead</summary></details>
+    <p class="cvs"><span>Download my CV:</span><a data-cv></a><a data-cv></a></p>
+  </div>
+  <div class="words" hidden>
+    <p>Open the App Store, and you'll find Shady's work. Mahmoud ElFar Market, with a full iOS performance plan. TAQA Volt, with filters that find the right charging station. And coming next, another app, moving to SwiftUI, screen by screen. Across the work, launches about eight hundred milliseconds faster, and up to eighty percent less network use. But Shady is about people, too. Curious by nature, and part of Mashrou' Siin, a tech community of more than five hundred. And before all that, the army. A first lieutenant, leading about forty people. The uniform is gone. The habit stayed: take a difficult problem, understand it deeply, and make things better.</p>
+    <p>The voice is computer made.</p>
+  </div>
+  <audio preload="none" src="{{asset:public/audio/intro.mp3}}"></audio>
+</section>
+
+<main>
+<section class="wall" id="how" aria-labelledby="how-title">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ui">
+    <h2 class="title" id="how-title"></h2>
+    <ol class="steps" data-cut>
+      <li><button type="button"><b aria-hidden="true">1</b><span>I plan it and design it first.</span><i></i></button></li>
+      <li><button type="button"><b aria-hidden="true">2</b><span>AI agents do the heavy lifting, each model where it's strongest.</span><i></i></button></li>
+      <li><button type="button"><b aria-hidden="true">3</b><span>I check the work before it goes anywhere.</span><i></i></button></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-label="Menu">
+  <button type="button" data-close>Close</button>
+  <nav aria-label="Menu"><ul>
+    <li><a href="https://shadyadel90.github.io/#projects">Products</a></li>
+    <li><a href="https://shadyadel90.github.io/#work">iPhone apps</a></li>
+    <li><a href="https://shadyadel90.github.io/#experience">Experience</a></li>
+    <li><a href="https://shadyadel90.github.io/#about">About</a></li>
+    <li><a href="https://shadyadel90.github.io/#contact">Contact</a></li>
+  </ul>
+  <p class="cvs"><span>CV:</span><a href="https://shadyadel90.github.io/Shady-Adel-AI-Product-Engineer-CV.pdf">AI product</a><a href="https://shadyadel90.github.io/Shady-Adel-iOS-CV.pdf">iOS</a></p></nav>
+</dialog>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const { PI, sin, cos, min, max, abs, floor, ceil, round, random, hypot, atan2 } = Math;
+const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
+const ease = (v) => (v = clamp(v), v * v * (3 - 2 * v));
+const mod = (a, n) => ((a % n) + n) % n;
+
+/* ==================================================================== words */
+
+const SITE = "https://shadyadel90.github.io/";
+const TEAM = "Company app, team work at Innovitics";
+const CVS = { product: ["AI product", "Shady-Adel-AI-Product-Engineer-CV.pdf"], ios: ["iOS", "Shady-Adel-iOS-CV.pdf"] };
+const VIEWS = {
+  product: {
+    tab: "AI Product Engineer", sub: "With AI beside me, and real iOS engineering behind me.", main: "See my products", href: SITE + "#projects",
+    // Line breaks for a wide, a tall and a narrow screen.
+    lines: { wide: ["I'm Shady. I turn ideas into products."], tall: ["I'm Shady. I turn", "ideas into products."], narrow: ["I'm Shady.", "I turn ideas", "into products."] },
+    pictures: [
+      { draw: "thought" },
+      { draw: "coin", name: "Keepside", line: "You get paid. It tells you how much to keep for tax." },
+      { draw: "bowl", name: "Stillwarm", line: "Good food left at closing time? One message, and a charity can take it." },
+      { draw: "jacket", name: "Talla", line: "Know what to wear today, from clothes you already have." },
+    ],
+  },
+  ios: {
+    tab: "Software Engineer - iOS", sub: "Groceries and car charging, live on the App Store.", main: "See my iPhone apps", href: SITE + "?ios#work",
+    lines: { wide: ["I'm Shady. I build iPhone apps", "that open fast and feel easy."], tall: ["I'm Shady. I build", "iPhone apps that open", "fast and feel easy."], narrow: ["I'm Shady. I build iPhone", "apps that open fast", "and feel easy."] },
+    pictures: [
+      { draw: "barcode", name: "Mahmoud ElFar Market", line: "Scan it or type it. There it is.", note: TEAM },
+      { draw: "basket", name: "Mahmoud ElFar Market", line: "Groceries", note: TEAM },
+      { draw: "car", name: "TAQA Volt", line: "Find a charger, plug in, pay from your wallet.", note: TEAM },
+      { draw: "number", name: "About 800 ms faster to open", line: "", note: "From my work on company apps at Innovitics, not from one app." },
+    ],
+  },
+};
+const TITLE = { wide: ["AI helps me build. The decisions are mine."], tall: ["AI helps me build.", "The decisions are mine."], narrow: ["AI helps me build.", "The decisions are mine."] };
+
+/* ===================================================================== wall */
+
+const HALF = 8;                       // drawn steps in half a turn
+const FACE = ["#6E0F33", "#FFC9DB"];  // burgundy, pink
+const PLATE = ["#560925", "#F4AEC6"]; // the board behind the discs, per theme
+const EDGE = ["#3F051A", "#C97E99"];  // thickness of a disc
+const LIGHT = ["#A33A63", "#FFF1F6"]; // where a turning disc catches the light
+
+// A cell is in one of six states: theme * 2 + ink for a disc, 4 + theme for a clean cut-out.
+function makeSprites(c) {
+  const s = document.createElement("canvas"); s.width = c * (HALF * 2 + 1); s.height = c * 6;
+  const g = s.getContext("2d");
+  for (let state = 0; state < 6; state++) for (let k = 0; k <= HALF * 2; k++) {
+    const theme = state < 4 ? state >> 1 : state - 4, x = k * c, y = state * c;
+    g.save(); g.beginPath(); g.rect(x, y, c, c); g.clip();
+    g.fillStyle = state < 4 ? PLATE[theme] : FACE[theme]; g.fillRect(x, y, c, c);
+    if (state < 4) {
+      // k = 0 flat, HALF edge-on, HALF * 2 flat again. Leaving, a face darkens; arriving, it catches the light.
+      const face = (state & 1) ^ theme, turn = k / (HALF * 2) * PI, r = c * .455, open = max(abs(cos(turn)), .07), lift = sin(turn) * c * .11;
+      g.translate(x + c / 2, y + c / 2); g.rotate(-PI / 4);
+      const disc = (dy, colour) => { g.fillStyle = colour; g.beginPath(); g.ellipse(0, dy, r, r * open, 0, 0, PI * 2); g.fill(); };
+      if (k % (HALF * 2)) { disc(lift, EDGE[face]); disc(lift * .5, EDGE[face]); }
+      disc(0, FACE[face]);
+      const glint = k > HALF ? sin((k - HALF) / HALF * PI) : 0;
+      if (glint > .1) { g.globalAlpha = glint; disc(0, LIGHT[face]); }
+      else if (k && k < HALF) { g.globalAlpha = .28 * k / HALF; disc(0, EDGE[face]); }
+    }
+    g.restore();
+  }
+  return s;
+}
+
+class Wall {
+  constructor(host) {
+    this.host = host; this.canvas = $("canvas", host); this.g = this.canvas.getContext("2d", { alpha: false });
+    this.small = document.createElement("canvas"); this.b = this.small.getContext("2d", { willReadFrequently: true });
+    this.clock = 1000; this.seen = false; this.theme = 0; this.lastDraw = 0; this.busyUntil = 0;
+  }
+  // Grid size. Returns true when the number of cells changed.
+  size(w, h) {
+    const p = pitch(w, h), cols = ceil(w / p), rows = round(h / p), dpr = min(2, max(1, window.devicePixelRatio || 1)), c = round(p * dpr);
+    const same = this.cols === cols && this.rows === rows && this.c === c; this.p = p; this.w = w; this.ox = (w - cols * p) / 2;
+    this.host.style.setProperty("--p", p + "px"); this.host.style.setProperty("--ox", this.ox + "px"); this.host.style.height = rows * p + "px";
+    if (same) return false;
+    Object.assign(this, { cols, rows, c, n: cols * rows, sprites: makeSprites(c) });
+    this.canvas.width = cols * c; this.canvas.height = rows * c; this.canvas.style.width = cols * p + "px"; this.canvas.style.height = rows * p + "px";
+    this.small.width = cols; this.small.height = rows;
+    const n = this.n;
+    this.old = new Uint8Array(n); this.now = new Uint8Array(n);         // picture before and after the wave
+    this.oldCut = new Uint8Array(n); this.cut = new Uint8Array(n);      // cut-outs before and after
+    this.oldTheme = this.theme;
+    this.due = new Float64Array(n);                                      // when the wave reaches a cell
+    this.pokeA = new Float64Array(n); this.pokeB = new Float64Array(n); // a cell shows its other face in between
+    this.state = new Uint8Array(n).fill(255); this.next = new Uint8Array(n);
+    this.start = new Float64Array(n); this.last = new Float32Array(n); this.step = new Int8Array(n).fill(-1);
+    return true;
+  }
+  // Marks the cells under every [data-cut] element.
+  cutOut(extra = []) {
+    const box = this.host.getBoundingClientRect(), m = new Uint8Array(this.n), { p, cols, rows } = this; let top = rows;
+    const rects = [...$$("[data-cut]", this.host).filter((e) => !e.closest(".ghost")), ...extra].map((e) => {
+      const r = e.getBoundingClientRect(); if (!r.width) return;
+      let x0 = max(0, floor((r.left - box.left - this.ox) / p + .1)), x1 = min(cols, ceil((r.right - box.left - this.ox) / p - .1));
+      let y0 = max(0, floor((r.top - box.top) / p + .1)), y1 = min(rows, ceil((r.bottom - box.top) / p - .1));
+      // No slivers of wall between a cut-out and the edge.
+      if (y0 < 3) y0 = 0; if (x0 < 5) x0 = 0; if (x1 > cols - 5) x1 = cols;
+      for (let y = y0; y < y1; y++) m.fill(1, y * cols + x0, y * cols + x1);
+      return { e, x0, x1, y0, y1 };
+    }).filter(Boolean);
+    return { mask: m, rects };
+  }
+  // Starts a wave: every cell moves to the new picture, cut-outs and theme when it arrives.
+  wave(kind, ms, cut, theme, pulse = 70) {
+    const { cols, rows, n, clock } = this, seeds = Float32Array.from({ length: cols }, random), cx = cols / 2, cy = rows * .38, far = hypot(cx, rows - cy);
+    this.old.set(this.now); this.oldCut.set(this.cut); this.oldTheme = this.theme; this.cut = cut; this.theme = theme;
+    for (let i = 0; i < n; i++) {
+      const x = i % cols, y = (i / cols) | 0;
+      const d = kind === "sweep" ? x / cols
+        : kind === "diagonal" ? (x + y * .8) / (cols + rows * .8)
+        : kind === "ripple" ? hypot(x - cx, y - cy) / far
+        : seeds[x] * .45 + y / rows * .55; // rain
+      this.due[i] = clock + d * ms + random() * 70;
+      if (pulse) { this.pokeA[i] = this.due[i]; this.pokeB[i] = this.due[i] + pulse; }
+    }
+    this.busyUntil = clock + ms + 700;
+  }
+  // Shows the other face of cells in a disc or ring for a moment.
+  poke(x, y, r, hold) {
+    const { cols, rows, clock } = this;
+    for (let j = max(0, floor(y - r)); j <= min(rows - 1, y + r); j++) for (let i = max(0, floor(x - r)); i <= min(cols - 1, x + r); i++)
+      if (hypot(i + .5 - x, j + .5 - y) <= r) { const k = j * cols + i; if (clock > this.pokeB[k]) this.pokeA[k] = clock + random() * 40; this.pokeB[k] = clock + hold + random() * 260; }
+  }
+  ripple(x, y, reach, speed = 26, width = 90) {
+    const { cols, n, clock } = this;
+    for (let i = 0; i < n; i++) {
+      const d = hypot(i % cols + .5 - x, ((i / cols) | 0) + .5 - y); if (d > reach) continue;
+      this.pokeA[i] = clock + d * speed + random() * 40; this.pokeB[i] = this.pokeA[i] + width;
+    }
+  }
+  // Turns what was drawn on the small canvas into ink cells.
+  read(into) {
+    const d = this.b.getImageData(0, 0, this.cols, this.rows).data;
+    for (let i = 0, j = 3; i < this.n; i++, j += 4) into[i] = d[j] > 127 ? 1 : 0;
+  }
+  want(i, t) {
+    const on = t >= this.due[i], theme = on ? this.theme : this.oldTheme;
+    if (on ? this.cut[i] : this.oldCut[i]) return 4 + theme;
+    let ink = on ? this.now[i] : this.old[i]; if (t >= this.pokeA[i] && t < this.pokeB[i]) ink ^= 1;
+    return theme * 2 + ink;
+  }
+  // One frame: only cells that are turning are drawn.
+  frame() {
+    const { n, cols, c, g, sprites, state, next, start, last, step, clock } = this; let turning = 0;
+    for (let i = 0; i < n; i++) {
+      if (step[i] < 0) {
+        const w = this.want(i, clock); if (w === state[i]) continue;
+        next[i] = w; start[i] = clock; last[i] = clock < this.busyUntil ? 230 + random() * 130 : 120 + random() * 50; step[i] = 0; turning++; continue;
+      }
+      turning++;
+      const v = (clock - start[i]) / last[i]; let k, s;
+      if (v >= 1) { state[i] = next[i]; step[i] = -1; k = 0; s = next[i]; }
+      else { k = max(1, round(v * HALF * 2)); if (k === step[i]) continue; step[i] = k; s = k <= HALF ? state[i] : next[i]; }
+      g.drawImage(sprites, k * c, s * c, c, c, (i % cols) * c, ((i / cols) | 0) * c, c, c);
+    }
+    return turning;
+  }
+  // No motion: the wall as it ends up.
+  still() {
+    const { n, cols, c, g, sprites, state, step } = this;
+    this.due.fill(0); this.pokeB.fill(0); this.oldTheme = this.theme;
+    for (let i = 0; i < n; i++) { const s = state[i] = this.want(i, this.clock); step[i] = -1; g.drawImage(sprites, 0, s * c, c, c, (i % cols) * c, ((i / cols) | 0) * c, c, c); }
+  }
+}
+function pitch(w, h) { return w < 700 ? 7 : clamp(round(Math.sqrt(w * h / 11500)), 8, 18); }
+
+/* ================================================================= pictures
+   Drawn as shapes with one cell per pixel. 100 units high, x = 0 is the middle.
+   s: cells per unit, L and R: the wall's edges in units, t: seconds since the start. */
+
+const TAU = PI * 2;
+function pen(g, s) {
+  const fill = (d) => g.fill(typeof d === "string" ? new Path2D(d) : d);
+  const mode = (on) => { g.globalCompositeOperation = on ? "source-over" : "destination-out"; };
+  const line = (d, w, least = 1.5) => { g.lineWidth = max(w, least / s); g.stroke(typeof d === "string" ? new Path2D(d) : d); };
+  const around = (d) => { g.lineWidth = 2.6 / s; g.stroke(new Path2D(d)); };
+  return {
+    on: (d) => { mode(1); fill(d); }, off: (d) => { mode(0); fill(d); },
+    draw: (d, w, l) => { mode(1); line(d, w, l); }, cut: (d, w, l) => { mode(0); line(d, w, l); },
+    // A shape in front of others keeps a gap around itself.
+    front: (d) => { mode(0); around(d); mode(1); fill(d); },
+    dot: (x, y, r, on = 1) => { mode(on); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); },
+    at: (x, y, a, f) => { g.save(); g.translate(x, y); g.rotate(a); f(); g.restore(); },
+  };
+}
+const PICTURES = {
+  /* A head with a tangled thought in it that never rests. */
+  thought: { w: 100, draw(g, { on, cut, draw }, s, L, R, t) {
+    g.lineCap = "round";
+    // It comes in as a loose, looping line and leaves as a straight one.
+    const loose = new Path2D(); let px = -34;
+    for (let a = 0; ; a += .12) { const x = -34 - a * 5.6 + 13 * sin(a * 1.15 + t * .4) + 4 * sin(a * 2.3), y = 42 + (15 + 7 * sin(a * .37)) * cos(a * 1.15 + t * .4) * min(1, a / 3) + 9 * sin(a * .31 - t * .3); a ? loose.lineTo(x, y) : loose.moveTo(x, y); px = min(px, x); if (px < L - 6) break; }
+    draw(loose, 2.4, 1.6); draw(`M34 36H${34 + (R - 30) * ease((t - .9) / 1.6)}`, 2.4, 1.6);
+    on("M-24 101C-22 88 -26 80 -33 70C-52 44 -44 2 -4 1C22 0 35 13 36 29C36 34 34 36 36 40L46 55C47 58 45 59 40 60C39 63 41 65 40 67C38 69 40 72 38 75C36 78 38 81 36 85C32 91 22 89 15 88C12 92 12 96 14 101Z");
+    const p = new Path2D(), turns = 3.3;
+    for (let i = 0; i <= 200; i++) {
+      const v = i / 200, a = v * TAU * turns + t * .9, r = 4 + 25 * v + 3.2 * sin(a * 2.63) * v, x = -4 + r * 1.12 * cos(a), y = 37 + r * .98 * sin(a);
+      i ? p.lineTo(x, y) : p.moveTo(x, y);
+    }
+    cut(p, 3, 1.35); g.lineCap = "butt";
+  } },
+  /* A coin. One slice is taken out and kept aside. */
+  coin: { w: 116, draw(g, { on, off, draw, cut, dot }, s, L, R, t) {
+    const cx = -10, cy = 50, r = 46, away = 1.5 + 17 * ease((t - .7) / .9) + 1.5 * sin(t * 1.7) * ease(t - 1.6);
+    draw(`M${L} 99H${R}`, 2.4);
+    // What came in: stacks of coins, where the wall is wide enough.
+    [[-92, 7], [-126, 4], [-160, 9], [-194, 5], [-228, 8]].forEach(([x, n]) => { for (let i = 0; i < n; i++) { const X = round((x + 2.2 * sin(i * 2.6 + x)) * s) / s, h = max(3, round(8.6 * s)) / s, y = 98 - (i + 1) * h; on(`M${X - 13} ${y}H${X + 13}V${y + h - 1 / s}H${X - 13}Z`); } });
+    const side = (keep) => { const p = new Path2D(); p.moveTo(cx + 27, -20); p.lineTo(cx + 17, 120); p.lineTo(cx + (keep ? 90 : -90), 120); p.lineTo(cx + (keep ? 90 : -90), -20); p.closePath(); return p; };
+    const art = () => {
+      dot(cx, cy, r); const ring = new Path2D(); ring.arc(cx, cy, r - 6.500, 0, TAU); cut(ring, 2.2, 1.1);
+      g.lineCap = "butt"; cut(`M${cx + 6} ${cy - 11}C${cx + 5} ${cy - 21} ${cx - 17} ${cy - 21} ${cx - 17} ${cy - 10}C${cx - 17} ${cy + 1} ${cx + 8} ${cy - 2} ${cx + 8} ${cy + 10}C${cx + 8} ${cy + 21} ${cx - 16} ${cy + 21} ${cx - 18} ${cy + 10}M${cx - 5} ${cy - 27}V${cy - 17}M${cx - 5} ${cy + 17}V${cy + 27}`, 6.4);
+    };
+    g.save(); g.clip(side(0)); art(); g.restore();
+    g.save(); g.translate(away, 0); g.clip(side(1)); art(); g.restore();
+  } },
+  /* Food in a bowl, still steaming. */
+  bowl: { w: 104, draw(g, { on, off, draw, cut, dot, front, at }, s, L, R, t) {
+    draw(`M${L} 99H${R}`, 2.4);
+    // The rest of the table, where the wall is wide enough.
+    for (const x of [-104, 106, 176]) { on(`M${x - 20} 62H${x + 20}L${x + 14} 96H${x - 14}Z`); cut(`M${x - 21} 70H${x + 21}`, 2, 1); }
+    on("M-196 96C-200 78 -190 68 -168 68H-160C-138 68 -128 78 -132 96Z"); cut("M-180 82L-174 68M-164 82L-158 68M-148 82L-142 69", 2.4, 1);
+    draw("M22 50L49 17M29 52L56 22", 2.6);
+    for (const [x, y, r] of [[-27, 50, 11], [-12, 45, 14], [6, 46, 14], [21, 50, 12]]) { dot(x, y, r + 1.4 / s, 0); dot(x, y, r); }
+    dot(-12, 45, 5.4, 0); dot(-12, 45, 2.6);
+    front("M-34 48C-46 42 -46 32 -40 26C-31 30 -28 39 -30 48Z"); cut("M-33 46L-39 31", 1.2, 1);
+    off("M-60 51H60V60H-60Z");
+    on("M-47 53H47V58H-47Z"); on("M-44 60.5H44C42 80 28 90 17 92H-17C-28 90 -42 80 -44 60.5Z"); on("M-17 94H17V99H-17Z");
+    cut("M-34 74Q-25.500 66 -17 74T0 74T17 74T34 74", 2.2);
+    for (const [x, ph] of [[-20, 0], [-2, 2], [16, 4]]) {
+      const p = new Path2D(), top = 3 + 3 * sin(t * 1.3 + ph);
+      for (let y = 27; y >= top; y -= 1) { const X = x + 4.6 * sin(y * .24 + t * 3.1 + ph) * (1.15 - y / 60); y === 27 ? p.moveTo(X, y) : p.lineTo(X, y); }
+      g.lineCap = "round"; draw(p, 3.4, 1.9); g.lineCap = "butt";
+    }
+  } },
+  /* A rail of clothes; the jacket is today's. */
+  jacket: { w: 98, draw(g, { on, off, draw, cut, dot, front, at }, s, L, R, t) {
+    draw(`M${L} 6H${R}`, 2.6);
+    const hook = () => draw("M0 6V12M-1 12L-20 21M1 12L20 21", 1.8);
+    const sway = (i) => .045 * sin(t * 1.7 + i * 1.3) * (1 + Math.exp(-t) * 2);
+    for (const side of [-1, 1]) {
+      at(side * 92, 0, 0, () => at(0, 6, sway(side), () => at(0, -6, 0, () => {
+        hook();
+        if (side < 0) { on("M-21 20H21L24 97H6L0 46L-6 97H-24Z"); cut("M-22 27H22", 1.6); cut("M-19 28Q-13 36 -11 28M19 28Q13 36 11 28", 1.4, 1); }
+        else { on("M-15 18C-12 26 12 26 15 18L22 21C20 33 17 40 17 48L31 95H-31L-17 48C-17 40 -20 33 -22 21Z"); cut("M-17 49H17", 2); cut("M-7 56L-13 95M7 56L13 95M0 56V95", 1.2, 1); }
+      })));
+      at(side * 170, 0, 0, () => at(0, 6, sway(side * 2), () => at(0, -6, 0, () => {
+        hook();
+        if (side > 0) { on("M-21 20H21L24 97H6L0 46L-6 97H-24Z"); cut("M-22 27H22", 1.6); }
+        else { on("M-10 17C-8 24 8 24 10 17L26 22L42 42L30 50L25 44V86H-25V44L-30 50L-42 42L-26 22Z"); cut("M-25 56H25M-25 64H25", 2); }
+      })));
+    }
+    at(0, 6, sway(0), () => at(0, -6, 0, () => {
+      draw("M0 6V13", 1.8);
+      on("M-13 15L13 15L31 21C39 26 43 58 47 82L33 86L26 50V97H-26V50L-33 86L-47 82C-43 58 -39 26 -31 21Z");
+      off("M-8 14H8L0 25Z");
+      cut("M-14 15L-15 27L-1 34M14 15L15 27L1 34", 1.6, 1.1);   // collar
+      cut("M0 25V97", 1.6, 1.1);                                // opening
+      cut("M-27 41H-2M2 41H27M-26 89H-1M1 89H26", 1.5, 1);      // yoke and hem
+      cut("M-20 46H-7V52L-13.500 56L-20 52ZM20 46H7V52L13.500 56L20 52Z", 1.3, 1);
+      cut("M-46 74L-32 78M46 74L32 78", 1.6, 1);                // cuffs
+      cut("M-26 50L-29 34M26 50L29 34", 1.5, 1);
+      if (s > .38) for (const y of [47, 57, 67, 77]) dot(5, y + 3, 1.5, 0);
+    }));
+  } },
+  /* A barcode, read by a line that goes up and down. */
+  barcode: { w: 124, draw(g, { on, off, draw }, s, L, R, t) {
+    const bars = [1, 1, 1, 2, 2, 1, 1, 2, 3, 1, 1, 1, 1, 2, 2, 1, 1, 1, 3, 1, 1, 2, 2, 1, 1, 1, 1];
+    // Bars sit on whole cells so that they stay even.
+    const total = bars.reduce((a, b) => a + b), u = max(1, floor(106 * s / total)) / s; let x = -floor(total * u * s / 2) / s;
+    const w = -x + 11, c = 17, low = bars.length - 3;
+    bars.forEach((b, i) => { if (i % 2 === 0) on(`M${x} 14H${x + b * u}V${i < 3 || i >= low ? 90 : 82}H${x}Z`); x += b * u; });
+    for (const sx of [-1, 1]) draw(`M${sx * w} ${2 + c}V3H${sx * (w - c)}M${sx * w} ${100 - c}V99H${sx * (w - c)}`, 3, 1.6);
+    const y = 48 - 34 * cos(t * 1.25);
+    off(`M${L} ${y - 5}H${R}V${y + 5}H${L}Z`); on(`M${L} ${y - 2}H${R}V${y + 2}H${L}Z`);
+  } },
+  /* Groceries land in a basket, one after the other. */
+  basket: { w: 118, draw(g, { on, off, draw, cut, dot, front, at }, s, L, R, t) {
+    const fall = (i) => { const v = (t - .35 - i * .36) / .55; if (v <= 0) return -150; if (v < 1) return -120 * (1 - v * v); return -5 * abs(sin((v - 1) * 4.2)) * Math.exp(-(v - 1) * 1.5); };
+    const nod = (i) => .03 * sin(t * 2.1 + i * 2);
+    draw(`M${L} 99.500H${R}`, 2.4);
+    at(-34, 60 + fall(0), -.24 + nod(0), () => { front("M-8 10V-46C-8 -60 8 -60 8 -46V10Z"); cut("M-9 -40L7 -47M-9 -27L7 -34M-9 -14L7 -21", 2.2, 1); }); // bread
+    at(38, 60 + fall(1), .2 + nod(1), () => { front("M-9 10V-20C-9 -29 -4 -30 -4 -37V-52H4V-37C4 -30 9 -29 9 -20V10Z"); cut("M-5 -45H5M-10 -20H10", 2, 1); }); // bottle
+    at(-9, 58 + fall(2), nod(2) * .5, () => { front("M-13 10V-36L-7 -46H7L13 -36V10Z"); cut("M-13 -35H13", 1.8, 1); on("M-8 -52H8V-46H-8Z"); dot(0, -19, 6.5, 0); }); // milk
+    at(17, 47 + fall(3), .1, () => { dot(0, 0, 13 + 1.6 / s, 0); dot(-3.500, 0, 9.500); dot(3.500, 0, 9.500); on("M-7 0H7V12H-7Z"); off("M-4 -12L0 -6L4 -12Z"); draw("M0 -7C0 -13 2 -16 6 -18", 2.4, 1.2); }); // apple
+    off("M-62 55H62V64H-62Z M-54 60H54L46 99H-46Z");
+    on("M-58 56H58V63H-58Z"); on("M-52 65.500H52L43 98H-43Z");
+    for (let r = 0; r < 2; r++) for (let i = -3; i <= 3; i++) { const y = 71 + r * 12.500, k = 13 - r * 1.1; off(`M${i * k - 3.600} ${y}H${i * k + 3.600}V${y + 8}H${i * k - 3.600}Z`); }
+  } },
+  /* A car plugs in and its battery fills. */
+  car: { w: 176, tall: 84, draw(g, { on, off, draw, cut, dot, front, at }, s, L, R, t) {
+    draw(`M${L} 97H${R}`, 2.4);
+    const far = max(-150, L + 14), plug = -16 * (1 - ease((t - .5) / .8));
+    if (L < -112) { on(`M${far - 15} 95V38C${far - 15} 31 ${far + 15} 31 ${far + 15} 38V95Z`); off(`M${far - 9} 41H${far + 9}V54H${far - 9}Z`);
+    on(`M${far + 2} 42L${far - 5} 49H${far}L${far - 2} 53L${far + 5} 46.500H${far}Z`); }
+    draw(`M${far + 14} 60C${far + 30} 60 ${far + 24} 90 ${far + 38} 88C${far + 58} 86 ${-100 + plug} 63 ${-86 + plug} 62`, 3, 1.6);
+    on(`M${-88 + plug} 56H${-78 + plug}V68H${-88 + plug}Z M${-78 + plug} 58H${-73 + plug}V60.500H${-78 + plug}Z M${-78 + plug} 64H${-73 + plug}V66.500H${-78 + plug}Z`);
+    on("M-72 84C-74 66 -73 56 -66 52L-46 27C-42 22 -36 20 -28 20H6C18 20 24 23 32 31L48 47C66 49 78 53 80 63C82 70 81 80 79 84Z");
+    off("M-55 47L-42 30C-40 27 -37 26 -33 26H-15V47Z M-10 26H5C14 26 18 28 24 34L36 47H-10Z");
+    cut("M-12.500 50V82", 1.4, 1); dot(75, 62, 3, 0);
+    for (const x of [-44, 47]) { dot(x, 83, 17.500, 0); dot(x, 83, 13.500); dot(x, 83, 5.500, 0); }
+    const full = t < 1.4 ? 0 : 1 + floor((t - 1.4) * 1.9), last = full > 5 ? 4 + floor(mod(t * 2, 2)) : full;
+    off("M-22 55H25V73H-22Z"); on("M25 60H28V68H25Z"); for (let i = 0; i < min(5, last); i++) on(`M${-19.500 + i * 8.600} 58H${-13 + i * 8.600}V70H${-19.500 + i * 8.600}Z`);
+  } },
+  /* The figure itself, with speed running through it. */
+  number: { w: 150, draw(g, { on, off, draw }, s, L, R, t) {
+    g.globalCompositeOperation = "source-over"; g.textBaseline = "alphabetic"; g.textAlign = "left";
+    const inn = 1 - ease(t / .7), x0 = -74 + inn * 60;
+    g.font = "900 104px Archivo"; const w = g.measureText("800").width, k = 104 / w;
+    g.save(); g.translate(x0, 86); g.scale(k, 1.06); g.fillText("800", 0, 0); g.restore();
+    g.font = "900 46px Archivo"; const m = g.measureText("ms").width; g.save(); g.translate(x0 + 108, 86); g.scale(42 / m, 1); g.fillText("ms", 0, 0); g.restore();
+    // Speed lines: gaps that race through the figures, and dashes that leave them behind.
+    for (let i = 0; i < 3; i++) { const y = 27 + i * 21, x = mod(t * (130 + i * 23) + i * 113, 360) - 180; off(`M${x} ${y}H${x + 40}V${y + 2.4}H${x}Z`); }
+    for (let i = 0; i < 7; i++) { const y = 16 + i * 11.500, len = 26 + 14 * sin(i * 2.4), x = L - 50 + mod(t * (90 + 31 * mod(i * 1.7, 2)) + i * 61, max(1, -80 - L + 50)); if (x + len < x0 - 3) draw(`M${x} ${y}H${x + len}`, 2.4); }
+  } },
+};
+// Draws one picture into a wall's small canvas. box: rows and columns that are free of words.
+function paint(wall, name, box, t) {
+  const g = wall.b, pic = PICTURES[name], tall = pic.tall || 101, s = min((box.x1 - box.x0) / pic.w, (box.y1 - box.y0) / tall);
+  const cx = round((box.x0 + box.x1) / 2), y0 = box.y0 + ((box.y1 - box.y0) - tall * s) * (pic.tall ? .9 : .5) - (101 - tall) * s;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, wall.cols, wall.rows);
+  g.setTransform(s, 0, 0, s, cx, y0); g.lineJoin = "round"; g.lineCap = "butt";
+  pic.draw(g, pen(g, s), s, -cx / s - 2, (wall.cols - cx) / s + 2, t); wall.read(wall.now);
+}
+
+/* ==================================================================== hero */
+
+const root = document.documentElement, hero = new Wall($("#top")), how = new Wall($("#how"));
+const cap = $("[data-cap]"), h1 = $("h1");
+const WAVES = ["diagonal", "ripple", "rain"], HOLD = 4.6;
+let tab = /[?&]ios\b/.test(location.search) ? "ios" : "product", index = 0, picAt = 0, waves = 0, box, capTimer = 1e12;
+
+const shape = (w, h) => w < 700 ? "narrow" : w / h < 1 ? "tall" : "wide";
+// Sets lines as large as the screen allows, on whole rows of the grid.
+function setLines(el, lines, wall, most) {
+  el.innerHTML = lines.map((l) => `<span class="line" data-cut>${l} </span>`).join(""); el.style.fontSize = "100px";
+  const pad = parseFloat(getComputedStyle(el.firstChild).paddingLeft), room = wall.w - pad * 2;
+  const widest = max(...$$(".line", el).map((e) => e.getBoundingClientRect().width - pad - wall.p * 2));
+  const size = min(room / widest * 100, most), rows = ceil(size * .88 / wall.p);
+  el.style.fontSize = size + "px"; el.style.lineHeight = rows * wall.p + "px";
+}
+// Largest headline in px: two lines on a wide screen leave most of it to the wall.
+const big = () => shape(hero.w, innerHeight) === "wide" && tab === "ios" ? innerHeight * .105 : 130;
+function caption(p) {
+  cap.innerHTML = p.name ? `<b>${p.name}</b> ${p.line}${p.note ? `<small>${p.note}</small>` : ""}` : ""; cap.classList.remove("on");
+}
+function layoutHero() {
+  const p = VIEWS[tab].pictures[index], { mask, rects } = hero.cutOut(p.name ? [cap] : []);
+  const find = (sel) => rects.find((r) => r.e.matches(sel)), narrow = hero.w < 700, tabsTop = find(".tabs").y0;
+  box = { x0: narrow ? 1 : 4, x1: hero.cols - (narrow ? 1 : 4), y0: find(".name").y1 + (narrow ? 0 : 1), y1: (narrow && p.name ? find("[data-cap]").y0 : tabsTop) - 1 };
+  return mask;
+}
+function show(i, kind, ms, theme = hero.theme) {
+  index = i; const p = VIEWS[tab].pictures[i]; caption(p); const mask = layoutHero();
+  hero.wave(kind, ms, mask, theme, kind === "sweep" ? 0 : 70); picAt = hero.clock; hero.lastDraw = 0;
+  capTimer = p.name ? hero.clock + ms * (kind === "ripple" ? .95 : .85) + 260 : 1e12;
+}
+function stillHero() {
+  // The still picture: a finished one with its caption.
+  if (calm) index = tab === "ios" ? 2 : 3;
+  caption(VIEWS[tab].pictures[index]); hero.cut = layoutHero(); hero.theme = tab === "ios" ? 1 : 0;
+  picAt = hero.clock - 3600; paint(hero, VIEWS[tab].pictures[index].draw, box, 3.6); hero.still(); cap.classList.add("on"); capTimer = 1e12;
+}
+function tickHero() {
+  const t = (hero.clock - picAt) / 1000;
+  if (hero.clock - hero.lastDraw > 66) { hero.lastDraw = hero.clock; paint(hero, VIEWS[tab].pictures[index].draw, box, t); }
+  if (hero.clock > capTimer) { capTimer = 1e12; cap.classList.add("on"); }
+  hero.frame();
+  if (t > HOLD + .9) show((index + 1) % VIEWS[tab].pictures.length, WAVES[waves++ % 3], 950);
+}
+
+/* ------------------------------------------------------------- the two tabs */
+function setTab(id, first) {
+  const v = VIEWS[id], moving = !first && !paused; let ghost;
+  if (id === tab && !first) return;
+  if (moving) {
+    // The old words stay until the wave has passed them.
+    $$(".ghost").forEach((e) => e.remove()); ghost = $(".ui", hero.host).cloneNode(true);
+    ghost.classList.add("ghost", "as-" + tab); ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
+    const old = $("h1", ghost), copy = document.createElement("div"); copy.className = "big"; copy.style.cssText = old.style.cssText; copy.innerHTML = old.innerHTML; old.replaceWith(copy); // one h1 only
+    $$("*", ghost).forEach((e) => { for (const a of [...e.attributes]) if (a.name.startsWith("data-") || a.name === "id") e.removeAttribute(a.name); });
+  }
+  tab = id; root.dataset.tab = id; document.title = `Shady Adel, ${v.tab}`; $('meta[name="theme-color"]').content = id === "ios" ? "#FFC9DB" : "#6E0F33";
+  $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === id)));
+  $(".sub").textContent = v.sub; const m = $("[data-main]"); m.textContent = v.main; m.href = v.href;
+  const order = id === "ios" ? ["ios", "product"] : ["product", "ios"];
+  $$("[data-cv]").forEach((a, i) => { [a.textContent] = CVS[order[i]]; a.href = SITE + CVS[order[i]][1]; });
+  if (first) return;
+  try { history.replaceState(null, "", id === "ios" ? "?ios" : location.pathname); } catch { /* a file opened from disk may refuse */ }
+  setLines(h1, v.lines[shape(hero.w, innerHeight)], hero, big());
+  how.theme = id === "ios" ? 1 : 0;
+  if (!moving) { index = 0; stillHero(); return stillHow(); }
+  how.still();
+  hero.host.append(ghost); const ui = $(".ui", hero.host), ms = 850, opt = { duration: ms, delay: 130, fill: "both", easing: "linear" };
+  ui.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], opt).finished.then((a) => a.cancel(), () => {});
+  ghost.animate([{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 0 100%)" }], opt).finished.then(() => ghost.remove(), () => ghost.remove());
+  show(0, "sweep", ms, how.theme);
+}
+$$("[data-view]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.view)));
+
+/* ---------------------------------------------------- pointer and touch */
+function feel(wall) {
+  let px, py; const at = (e) => { const r = wall.host.getBoundingClientRect(); return [(e.clientX - r.left - wall.ox) / wall.p, (e.clientY - r.top) / wall.p]; };
+  wall.host.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || paused) return; const [x, y] = at(e), n = px === undefined ? 1 : min(40, ceil(hypot(x - px, y - py)));
+    for (let i = 1; i <= n; i++) wall.poke(n > 1 ? px + (x - px) * i / n : x, n > 1 ? py + (y - py) * i / n : y, 2.6, 380); [px, py] = [x, y];
+  });
+  wall.host.addEventListener("pointerleave", () => { px = undefined; });
+  wall.host.addEventListener("click", (e) => { if (!paused && !e.target.closest("a,button")) wall.ripple(...at(e), 26); });
+}
+feel(hero); feel(how);
+
+/* ============================================================== how I work
+   A boat. 1: its outline is drawn with one steady head. 2: a head per part fills it,
+   each in its own way. 3: a magnifier finds wrong dots, one decision each. Then it sails. */
+
+const T1 = 4.6, T2 = 11.4, STOP = 2.05, FIND = 1.0, RIGHT = 1.55, T3 = T2 + 4 * STOP + 1.1, SAIL = T3 + 5.4, END = SAIL + 2.6;
+const curve = (d, n = 90) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", d); const l = e.getTotalLength(); return Array.from({ length: n + 1 }, (_, i) => { const p = e.getPointAtLength(l * i / n); return [p.x, p.y]; }); };
+// 120 wide, 126 high.
+const PARTS = [
+  { d: "M5 87C40 92 82 91 117 82C111 98 101 110 86 114H26C14 110 8 100 5 87Z", by: "rows" },
+  { d: "M52 12C38 34 22 58 6 76C20 81 38 81 52 80Z", by: "columns" },
+  { d: "M61 24C78 40 94 60 104 80C90 83 74 82 61 80Z", by: "spiral" },
+  { d: "M55 4H58.600V88H55Z", by: "columns" },
+  { d: "M60 2L82 8L60 15Z", by: "spiral" },
+];
+const WRONG = [[94, 46], [76, 66], [36, 62], [44, 104]]; // one in the sky, three in the boat
+let plan, stepNow = -1; const steps = $$(".steps button"), bars = $$(".steps i");
+
+function drawBoat(g, only) {
+  const { on, cut, dot } = pen(g, plan.s);
+  PARTS.forEach((p, i) => { if (only === undefined || only === i) on(p.d); });
+  if (only !== undefined) return;
+  cut("M20 60C32 63 44 63 53 62M34 40C42 42 48 42 53 41M60 60C72 63 84 63 92 61M60 42C68 43 74 44 80 43", 1.6, 1);
+  cut("M4 95C40 100 82 99 118 90", 2, 1); for (const x of [36, 54, 72]) dot(x, 106, 3.4, 0);
+}
+function boatAt(dx, turn) {
+  const g = how.b, { s, x, y } = plan; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, how.cols, how.rows);
+  g.setTransform(s, 0, 0, s, x, y); g.translate(60 + dx, 100); g.rotate(turn); g.translate(-60, -100); g.lineCap = "butt";
+}
+function layoutHow() {
+  const { mask, rects } = how.cutOut(), { cols, rows, n } = how; how.cut = mask;
+  const top = max(...rects.filter((r) => r.e.matches(".line")).map((r) => r.y1)) + 1, bottom = rects.find((r) => r.e.matches(".steps")).y0 - 1;
+  const s = min((cols - 3) / 120, (bottom - top) / 124); plan = { s, x: round(cols / 2 - 59 * s), y: top + (bottom - top - 124 * s) / 2, bottom };
+  const full = new Uint8Array(n); boatAt(0, 0); drawBoat(how.b); how.read(full);
+  const line = [], fill = []; let from = 0; const lengths = [];
+  PARTS.forEach((part, k) => {
+    const m = new Uint8Array(n), depth = new Uint8Array(n); boatAt(0, 0); drawBoat(how.b, k); how.read(m);
+    const pts = curve(part.d), cells = []; let sx = 0, sy = 0;
+    for (let i = 0; i < n; i++) if (m[i]) { cells.push(i); sx += i % cols; sy += (i / cols) | 0; }
+    sx /= cells.length; sy /= cells.length;
+    // Depth from the edge gives both the outline and the rings of the spiral.
+    let rim = cells.filter((i) => !(m[i - 1] && m[i + 1] && m[i - cols] && m[i + cols])), level = 1; const edge = rim;
+    while (rim.length) { rim.forEach((i) => { depth[i] = level; }); level++; rim = [...new Set(rim.flatMap((i) => [i - 1, i + 1, i - cols, i + cols]))].filter((i) => m[i] && !depth[i]); }
+    // The outline follows the drawn path.
+    const walk = edge.map((i) => { const ux = (i % cols + .5 - plan.x) / s, uy = (((i / cols) | 0) + .5 - plan.y) / s; let best = 1e9, b = 0; pts.forEach(([a, c], j) => { const d = hypot(a - ux, c - uy); if (d < best) { best = d; b = j; } }); return [b, i]; }).sort((a, b) => a[0] - b[0]);
+    lengths.push(walk.length); line.push(walk.map((w) => w[1]));
+    const band = s > .37 ? 4 : 3, x0 = min(...cells.map((i) => i % cols)), y0 = (cells[0] / cols) | 0, X = (i) => i % cols, Y = (i) => (i / cols) | 0, key = {
+      rows: (i) => { const r = floor((Y(i) - y0) / band); return r * 1e4 + (r & 1 ? cols - X(i) : X(i)); },
+      columns: (i) => { const c = floor((X(i) - x0) / band); return c * 1e4 + (c & 1 ? Y(i) : rows - Y(i)); },
+      spiral: (i) => floor((depth[i] - 1) / band) * 1e4 + (atan2(Y(i) - sy, X(i) - sx) + PI) * 100,
+    }[part.by];
+    fill.push(cells.map((i) => [key(i), i]).sort((a, b) => a[0] - b[0]).map((c) => c[1]));
+  });
+  const r = s > .37 ? 1 : 0, wrong = WRONG.map(([ux, uy]) => { const x = round(plan.x + ux * s), y = round(plan.y + uy * s), set = []; for (let j = -r; j <= 1; j++) for (let i = -r; i <= 1; i++) set.push((y + j) * cols + x + i); return { x: x + .5 + (1 - r) / 2, y: y + .5 + (1 - r) / 2, set }; });
+  Object.assign(plan, { full, line, fill, all: line.flat(), wrong, r: max(8, round(19 * s)) });
+}
+const put = (m, x, y, v) => { if (x >= 0 && y >= 0 && x < how.cols && y < how.rows) m[y * how.cols + x] = v; };
+// A working head: a small tool with a clean gap around it. Each has its own form.
+function head(m, i, form) {
+  const x = i % how.cols, y = (i / how.cols) | 0, r = plan.s > .37 ? 3 : 2;
+  for (let b = -r - 1; b <= r + 1; b++) for (let a = -r - 1; a <= r + 1; a++) {
+    const d = form === 0 ? max(abs(a), abs(b)) : form === 1 ? hypot(a, b) - .3 : (abs(a) + abs(b)) * .8;
+    if (d <= r + 1) put(m, x + a, y + b, d <= r && d > r - 2 || (d < .5) ? 1 : 0);
+  }
+}
+function lens(m, t) {
+  // Where the glass is: it comes in from the side, stops at each wrong dot and leaves.
+  const { wrong, r } = plan, { cols, rows } = how, stops = [{ x: cols + r * 3, y: wrong[0].y - r }, ...wrong, { x: -r * 3, y: wrong[3].y }], k = min(4, floor(t / STOP)), v = t - k * STOP;
+  const go = k === 4 ? ease(v / 1.1) : ease(v / .85), a = stops[k], b = stops[k + 1], cx = a.x + (b.x - a.x) * go, cy = a.y + (b.y - a.y) * go;
+  const hit = k < 4 && v > RIGHT ? sin(clamp((v - RIGHT) / .3) * PI) * 2 : 0, R = r + hit, src = m.slice(), zoom = 1.9, w = max(2, r * .14);
+  for (let y = max(0, floor(cy - R * 2.6)); y < min(rows, cy + R * 2.6); y++) for (let x = max(0, floor(cx - R * 2.6)); x < min(cols, cx + R * 2.6); x++) {
+    const dx = x + .5 - cx, dy = y + .5 - cy, d = hypot(dx, dy), i = y * cols + x;
+    if (d < R - .8) { const X = floor(cx + dx / zoom), Y = floor(cy + dy / zoom); m[i] = X >= 0 && X < cols && Y >= 0 && Y < rows ? src[Y * cols + X] : 0; }
+    else if (d < R + .2) m[i] = 0; else if (d < R + w + .2) m[i] = 1; else if (d < R + w + 1.300) m[i] = 0;
+    // The handle, down to the right.
+    const along = (dx + dy) / 1.414, across = abs(dx - dy) / 1.414;
+    if (d >= R + w + .2 && along > 0 && along < R * 2.25) { if (across < w * .95 && along > R + w) m[i] = 1; else if (across < w * .95 + 1.200) m[i] = 0; }
+  }
+}
+function paintHow(t) {
+  const m = how.now, { cols, n } = how;
+  if (t >= T3 || calm) {
+    // Checked: the sea comes in and the boat sails.
+    const u = calm ? 2 : t - T3, dx = calm ? 0 : 190 * max(1, cols / plan.s / 190) * Math.pow(clamp((t - SAIL) / 2.3), 2.2), up = calm ? 0 : sin(u * 1.9) * ease(u - .8);
+    boatAt(dx, .035 * up); how.b.translate(0, up * 1.3); drawBoat(how.b);
+    const g = how.b, { s, x, y } = plan, { off, on } = pen(g, s); g.setTransform(s, 0, 0, s, x, y); const L = -x / s - 2, R = (cols - x) / s + 2, low = 126 + max(0, (plan.bottom - y) / s - 124);
+    const rise = 24 * (1 - ease(u / 1.2)) + (calm ? 0 : 30 * ease((t - SAIL - 1.5) / 1));
+    const sea = (base, amp, len, sp) => { let d = `M${L} 160`; for (let X = L; X <= R; X += 1.5) d += `L${X} ${base + rise + amp * sin(X / len + u * sp)}`; return d + `L${R} 160Z`; };
+    off(sea(104.500, 3.2, 6, -2)); on(sea(107.200, 3.2, 6, -2)); off(sea(114, 3.2, 6, -1.4)); on(sea(116.200, 3.2, 6, -1.4));
+    return how.read(m);
+  }
+  m.fill(0);
+  if (t < T1) {
+    const v = clamp((t - .5) / (T1 - .9)), k = floor(v * plan.all.length); for (let i = 0; i < k; i++) m[plan.all[i]] = 1;
+    if (v > 0 && v < 1) head(m, plan.all[k], 1);
+    return;
+  }
+  plan.all.forEach((i) => { m[i] = 1; });
+  const heads = [], done = t >= T2;
+  plan.fill.forEach((cells, p) => {
+    // Big parts and small ones start together and end nearly together.
+    const v = clamp((t - T1 - .25 - p * .12) / (T2 - T1 - 1.1 - [0, .5, .2, 2.6, 1.8][p])), k = floor(v * cells.length);
+    for (let i = 0; i < k; i++) m[cells[i]] = plan.full[cells[i]]; if (v > 0 && v < 1) heads.push([cells[k], p]);
+  });
+  if (done) m.set(plan.full);
+  plan.wrong.forEach(({ set }, j) => {
+    const at = t - T2 - j * STOP, blink = at > FIND && at < RIGHT && floor((at - FIND) / .14) % 2 === 0;
+    if (at < RIGHT && !blink) set.forEach((i) => { if (done || (m[i] === 1 && plan.full[i])) m[i] = plan.full[i] ^ 1; });
+  });
+  heads.forEach(([i, p]) => head(m, i, [0, 2, 1, 0, 2][p]));
+  if (t >= T2) lens(m, t - T2);
+}
+let howT = 0, lastT = 0;
+function mark(t) {
+  const s = calm ? -1 : t < T1 ? 0 : t < T2 ? 1 : t < T3 ? 2 : 3;
+  if (s !== stepNow) { stepNow = s; steps.forEach((b, i) => i === s || (i === 2 && s === 3) ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")); }
+  bars.forEach((b, i) => { b.style.transform = `scaleX(${calm ? 0 : clamp((t - [0, T1, T2][i]) / [T1, T2 - T1, T3 - T2][i])})`; });
+}
+function stillHow() { how.theme = tab === "ios" ? 1 : 0; paintHow(howT); how.still(); mark(howT); }
+function tickHow(dt) {
+  howT += dt / 1000; if (howT >= END) howT = 0;
+  if (how.clock - how.lastDraw > 33) {
+    how.lastDraw = how.clock; paintHow(howT); mark(howT);
+    const passed = (at) => lastT < at && howT >= at;
+    plan.wrong.forEach((w, j) => { if (passed(T2 + j * STOP + RIGHT + .12)) how.ripple(w.x, w.y, plan.r * 2.4, 30, 60); });
+    if (passed(T3 + .05)) { const { n, cols, rows, clock } = how; for (let i = 0; i < n; i++) { how.pokeA[i] = clock + (i % cols + ((i / cols) | 0) * .5) / (cols + rows * .5) * 1000 + random() * 50; how.pokeB[i] = how.pokeA[i] + 80; } how.busyUntil = clock + 1700; }
+    lastT = howT;
+  }
+  how.frame();
+}
+steps.forEach((b, i) => b.addEventListener("click", () => { howT = [0, T1, T2][i] + .01; lastT = howT; if (paused) { howT = [T1 - .8, T1 + 3.4, T2 + 1.05][i]; const c = calm; calm = false; stillHow(); calm = c && false; } }));
+
+/* ================================================= motion: one clock for all */
+
+const quiet = matchMedia("(prefers-reduced-motion: reduce)"), motion = $("[data-pause]");
+let calm = quiet.matches, paused = calm, before = 0, raf = 0;
+function loop(now) {
+  raf = 0; const dt = min(50, now - before || 16); before = now;
+  for (const [wall, tick] of [[hero, tickHero], [how, tickHow]]) if (wall.seen) { wall.clock += dt; tick(dt); }
+  wake();
+}
+function wake() { if (!raf && !paused && !document.hidden && (hero.seen || how.seen)) raf = requestAnimationFrame(loop); }
+function setPaused(v, still) {
+  const was = paused; paused = v; motion.classList.toggle("is-off", v); motion.setAttribute("aria-label", v ? "Play motion" : "Pause motion");
+  if (v) { cancelAnimationFrame(raf); raf = 0; if (still) { stillHero(); stillHow(); } else { hero.still(); how.still(); if (VIEWS[tab].pictures[index].name) cap.classList.add("on"); } $$(".ghost").forEach((e) => e.remove()); $(".ui").getAnimations().forEach((a) => a.cancel()); }
+  else { calm = false; if (was) before = performance.now(); wake(); }
+}
+motion.addEventListener("click", () => setPaused(!paused));
+quiet.addEventListener("change", () => { calm = quiet.matches; setPaused(calm, calm); });
+document.addEventListener("visibilitychange", () => { before = performance.now(); wake(); });
+
+/* =================================================================== layout */
+
+let laidW = 0, laidH = 0;
+function layout() {
+  const w = root.clientWidth, h = innerHeight, narrow = w < 700;
+  // A phone's address bar changes the height while scrolling: not a reason to start again.
+  if (w === laidW && (h === laidH || (matchMedia("(pointer: coarse)").matches && abs(h - laidH) < 140))) return;
+  const first = !laidW; laidW = w; laidH = h;
+  const bandH = w >= 1100 ? $(".row").getBoundingClientRect().height + 40 : 0;
+  hero.size(w, max(narrow ? 520 : 340, h - bandH)); how.size(w, max(narrow ? 560 : 430, h)); hero.theme = how.theme = tab === "ios" ? 1 : 0;
+  setLines(h1, VIEWS[tab].lines[shape(w, h)], hero, big()); setLines($("#how-title"), TITLE[shape(w, h)], how, 100);
+  layoutHow(); hero.oldTheme = hero.theme; how.oldTheme = how.theme;
+  if (paused) { stillHero(); stillHow(); return; }
+  // Every disc shows its other side first, then the whole wall turns over once.
+  hero.cut = layoutHero(); hero.now.fill(1); hero.still(); show(first ? 0 : index, "diagonal", first ? 1500 : 700);
+  how.now.fill(0); how.still();
+}
+let later; addEventListener("resize", () => { clearTimeout(later); later = setTimeout(layout, 120); });
+
+/* =========================================================== story and menu */
+
+const audio = $("audio"), talk = $("[data-voice]"), track = $(".track ol"), seek = $(".track input");
+track.innerHTML = "<li></li>".repeat(42); const beads = [...track.children]; // one disc for each second
+function progress() { const n = audio.ended ? 42 : min(42, floor(audio.currentTime + .05)); beads.forEach((b, i) => b.classList.toggle("on", i < n)); seek.value = n; }
+talk.addEventListener("click", () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+for (const e of ["play", "pause", "ended"]) audio.addEventListener(e, () => { const on = !audio.paused && !audio.ended; talk.setAttribute("aria-pressed", String(on)); $(".round", talk).classList.toggle("is-off", !on); });
+for (const e of ["timeupdate", "seeked", "ended"]) audio.addEventListener(e, progress);
+seek.addEventListener("input", () => { audio.currentTime = +seek.value; progress(); });
+$(".read").addEventListener("toggle", (e) => { $(".words").hidden = !e.target.open; });
+
+const sheet = $("#sheet"), menu = $(".menu");
+menu.addEventListener("click", () => { sheet.showModal(); menu.setAttribute("aria-expanded", "true"); });
+sheet.addEventListener("close", () => menu.setAttribute("aria-expanded", "false")); // Escape closes it too
+sheet.addEventListener("click", (e) => { if (e.target.closest("a, [data-close]")) sheet.close(); });
+matchMedia("(min-width: 1100px)").addEventListener("change", () => sheet.open && sheet.close());
+
+/* ==================================================================== start */
+
+setTab(tab, true); motion.classList.toggle("is-off", paused); if (paused) motion.setAttribute("aria-label", "Play motion");
+new IntersectionObserver((list) => { for (const e of list) (e.target.id === "how" ? how : hero).seen = e.isIntersecting; before = performance.now(); wake(); }).observe(hero.host);
+new IntersectionObserver((list) => { how.seen = list[list.length - 1].isIntersecting; before = performance.now(); wake(); }, { threshold: .15 }).observe(how.host);
+Promise.all(["850 20px Archivo", "500 20px Archivo"].map((f) => document.fonts.load(f))).finally(layout);
+</script>
+</body>
+</html>
