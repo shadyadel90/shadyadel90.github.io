@@ -145,7 +145,7 @@ try {
         const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
         return data.some((value, i) => i % 4 === 3 && value > 0);
       }, part);
-      check(`${size.width} px, ${name}: a finished still picture with reduced motion`, still === "still" && !moved && asked === 0 && drawn, `${still}, ${asked} frames, ${drawn ? "drawn" : "empty"}`);
+      check(`${size.width} px, ${name}: moves with reduced motion too, like the films`, still === "on" && moved && asked > 0 && drawn, `${still}, ${asked} frames, ${drawn ? "drawn" : "empty"}`);
     }
     await calm.context().close();
   }

@@ -21,7 +21,7 @@ Add the movement of stackdrop.co to the portfolio, in the page's own calm taste.
 | Rule | How |
 | --- | --- |
 | Page colours only | `--ground`, `--line`, `--quiet`, `--text`, `--accent`, read from the page |
-| Reduced motion | One finished still picture |
+| Reduced motion | Moves, like the films; "Pause films" stops it |
 | Off screen, or the tab is hidden | No drawing at all |
 | "Pause films" | Pauses both; they keep their frame and go on from it |
 | No other claims | Only the agreed labels are on the picture |

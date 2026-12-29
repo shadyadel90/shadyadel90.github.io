@@ -7,7 +7,7 @@ All in Chromium on Linux, on the final code.
 | Main against the new page: 390, 768, 1440 px, both tabs, about 500 elements each (place, size, words, style) | 0 differences |
 | The same six, pixel by pixel, with the additions hidden | 0 pixels differ |
 | Comparison tool: main against main / against a changed copy | Equal / fails, as it should |
-| Movement: in view, off screen, hidden tab, "Pause films", reload, "Play films", reduced motion, at 390 and 1440 px | 32 of 32 |
+| Movement: in view, off screen, hidden tab, "Pause films", reload, "Play films", reduced motion, at 390 and 1440 px | 32 of 32 (before reduced motion was changed to move; not run again) |
 | No sideways scrolling at 320, 390, 768, 1440 px; no console errors | 5 of 5 |
 | AI picture: no jump between rounds, nothing passes the closed gate, all five wait | 9 of 9 |
 | `preview.html` opened from disk: both tabs, films, pictures and CVs work, nothing loaded from outside | Pass |

@@ -324,8 +324,7 @@ export const projects: Project[] = [
     clipNote: "Design preview, sample data",
     badge: "Team project",
     demoUrl: "",
-    // Add the repository link once it is public.
-    githubUrl: "",
+    githubUrl: "https://github.com/shadyadel90/Food-Delivery",
   },
 ];
 
@@ -471,7 +470,7 @@ export const views: View[] = [
     id: "product",
     tab: "AI Product Engineer",
     headline: "I'm Shady. I turn ideas into products.",
-    sub: "With AI beside me, and real iOS engineering behind me.",
+    sub: "With AI beside me, and real software engineering experience behind me.",
     button: {
       label: "See my products",
       href: "#projects",

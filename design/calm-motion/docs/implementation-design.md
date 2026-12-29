@@ -2,7 +2,7 @@
 
 ## One clock: `src/lib/useMotion.ts`
 
-It runs a picture only when it is on screen, the tab is visible, "Pause films" is not pressed and reduced motion is off. Otherwise there is no frame loop. The state is on the element as `data-motion`: `on`, `off` or `still`.
+It runs a picture only when it is on screen, the tab is visible and "Pause films" is not pressed. Reduced motion does not stop it, as with the films. Otherwise there is no frame loop. The state is on the element as `data-motion`: `on` or `off`.
 
 ## Background: `src/lib/net.ts`, `src/components/HeroNet.tsx`
 
