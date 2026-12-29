@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFCF24">
+<title>Shady Adel, AI Product Engineer</title>
+<style>
+@font-face {
+  font-family: Anybody; font-weight: 100 900; font-stretch: 50% 150%; font-display: block;
+  src: url("{{asset:design/restart/src/fonts/anybody.woff2}}") format("woff2");
+}
+:root {
+  --yellow: #FFCF24; --ink: #1B1A17; --white: #FFFDF6; --green: #0C5638; --pink: #FF9BC6; --sky: #86CCFF;
+  --gutter: clamp(16px, 2.8vw, 52px);
+  --left: max(var(--gutter), env(safe-area-inset-left)); --right: max(var(--gutter), env(safe-area-inset-right));
+  --focus: var(--ink);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--yellow); -webkit-text-size-adjust: 100%; }
+body { font: 500 17px/1.35 Anybody, "Arial Black", sans-serif; font-stretch: 100%; color: var(--ink); overflow-x: clip; }
+a { color: inherit; } button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+canvas { display: block; position: absolute; pointer-events: none; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- the bar */
+.bar { position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(10px, env(safe-area-inset-top)) var(--right) 0 var(--left); min-height: 68px; }
+.name { font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; margin-right: auto; white-space: nowrap; }
+.nav ul { display: flex; align-items: center; list-style: none; padding: 0; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.nav .cv { display: flex; align-items: center; font-weight: 600; padding-left: 11px; }
+.nav .cv a { padding: 0 7px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.motion, .menu { min-width: 46px; height: 46px; display: inline-grid; place-items: center; border-radius: 12px; background: var(--ink); color: var(--white); transition: border-radius .2s; }
+.motion:hover { border-radius: 23px; }
+.motion svg { width: 18px; height: 18px; fill: currentColor; }
+.menu { display: none; padding: 0 16px; font-weight: 700; background: var(--white); color: var(--ink); }
+
+/* ------------------------------------------------------------- the opening */
+.hero { position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: hidden; }
+.words { position: relative; z-index: 2; padding: 6px var(--right) 0 var(--left); }
+.tabs { display: flex; gap: 6px; }
+.tabs button { min-height: 50px; padding: 0 22px; font-weight: 700; border: 3px solid var(--ink); border-radius: 12px; transition: border-radius .25s, background-color .15s, color .15s; }
+.tabs button:hover { background: var(--white); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--white); border-radius: 25px; }
+h1 { margin-top: 16px; font-weight: 900; font-size: clamp(34px, 8vw, 120px); line-height: .9; letter-spacing: -.025em; }
+h1 .line { display: block; width: max-content; white-space: nowrap; }
+h1 .line span { display: inline-block; transform-origin: 50% 88%; }
+.land h1 .line span { animation: land .62s both; animation-delay: calc(var(--d) * 1ms); }
+.stopped h1 .line span { animation: none; }
+@keyframes land {
+  0% { transform: translateY(-70vh) rotate(var(--r)); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  55% { transform: none; animation-timing-function: ease-out; }
+  68% { transform: scale(1.1, .72); animation-timing-function: ease-in-out; }
+  84% { transform: translateY(-5%) scale(.97, 1.05); }
+  100% { transform: none; }
+}
+.act { display: flex; align-items: center; gap: 14px 26px; margin-top: 18px; }
+.main { display: inline-flex; align-items: center; min-height: 60px; padding: 0 30px; background: var(--green); color: var(--white); font-weight: 800; font-size: 20px; font-stretch: 112%; text-decoration: none; border-radius: 12px; white-space: nowrap; transition: border-radius .25s; }
+.main:hover, .main:focus-visible { border-radius: 30px; }
+.sub { font-size: clamp(16px, 1.55vw, 24px); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.pit { position: relative; z-index: 1; flex: 1; min-height: 230px; margin-top: 12px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+
+/* ------------------------------------------------ the floor: story and CVs */
+.floor { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px 26px; padding: 14px var(--right) 14px var(--left); background: var(--green); color: var(--white); --focus: var(--yellow); }
+.voice { display: flex; align-items: center; gap: 14px; flex: 0 1 390px; min-height: 48px; padding: 0; font-weight: 700; text-align: left; white-space: nowrap; }
+.voice i { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; background: var(--yellow); color: var(--ink); transition: border-radius .2s; }
+.voice:hover i { border-radius: 12px; }
+.voice svg { width: 20px; height: 20px; fill: currentColor; }
+.voice b { flex: 1; font-weight: inherit; }
+.track { display: block; height: 6px; margin-top: 5px; border-radius: 3px; background: #ffffff40; overflow: hidden; }
+.track span { display: block; height: 100%; width: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; }
+summary { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; list-style: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+summary::-webkit-details-marker { display: none; }
+.said { position: absolute; left: var(--left); bottom: calc(100% + 12px); width: min(620px, 100% - var(--left) - var(--right)); padding: 24px 28px; border-radius: 16px; background: var(--white); color: var(--ink); font-size: 18px; line-height: 1.5; }
+.made { font-size: 15px; }
+.cvs { display: flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 700; white-space: nowrap; }
+.cvs span { margin-right: 10px; }
+.cvs a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--white); color: var(--ink); text-decoration: none; transition: border-radius .25s; }
+.cvs a:hover { border-radius: 24px; }
+
+/* ------------------------------------------------- how I work: the picture */
+.how { position: relative; display: flex; flex-direction: column; min-height: 100svh; background: var(--pink); overflow: hidden; }
+.how h2 { position: relative; z-index: 2; padding: clamp(26px, 5.4svh, 60px) var(--right) 0 var(--left); font-weight: 900; font-stretch: 104%; font-size: clamp(27px, 5.1vw, 92px); line-height: .94; letter-spacing: -.025em; }
+.how h2 span { display: block; width: max-content; }
+.stage { position: relative; flex: 1; min-height: 300px; }
+.steps { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; padding: 0; background: var(--green); color: var(--white); --focus: var(--yellow); }
+.steps button { display: flex; align-items: flex-start; width: 100%; height: 100%; padding: 22px 0 34px; text-align: left; font-size: clamp(18px, 1.75vw, 28px); line-height: 1.16; font-weight: 700; color: #B9DBC9; transition: color .3s; }
+.steps button span { display: block; width: calc(var(--build, 60%) + 5%); margin: 0 auto; text-wrap: balance; }
+.steps button:hover, .steps [aria-current] button { color: var(--white); }
+.steps button span::before { content: ""; display: block; width: 100%; height: 8px; margin-bottom: 16px; border-radius: 5px; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+.steps [aria-current] button span::before { transform: none; }
+.steps :focus-visible { outline-offset: -6px; }
+
+@media (max-width: 1160px) {
+  .menu { display: inline-grid; }
+  .nav { position: absolute; top: calc(100% + 4px); left: var(--left); right: var(--right); z-index: 9; padding: 14px; border-radius: 18px; background: var(--ink); color: var(--white); --focus: var(--yellow); visibility: hidden; transform: translateY(-14px) scaleY(.9); transform-origin: 50% 0; opacity: 0; transition: transform .22s cubic-bezier(.3, 1.5, .5, 1), opacity .1s, visibility 0s .2s; }
+  .open .nav { visibility: visible; transform: none; opacity: 1; transition-delay: 0s; }
+  .nav ul { display: block; } .nav a { display: flex; min-height: 50px; font-size: 22px; font-weight: 700; }
+  .nav .cv { font-size: 22px; font-weight: 700; } .nav .cv a { padding: 0 10px; }
+  .floor { flex-wrap: wrap; } .voice { flex-basis: 300px; }
+}
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  .bar { min-height: 58px; padding-top: max(6px, env(safe-area-inset-top)); gap: 6px; }
+  .motion, .menu { min-width: 44px; height: 44px; }
+  /* The first screen ends with the story button peeking in as the floor. */
+  .hero { min-height: calc(100svh - 66px); }
+  .words { padding-top: 2px; }
+  .tabs button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; font-size: 14px; font-stretch: 88%; line-height: 1.1; border-width: 2.5px; }
+  h1 { margin-top: 12px; }
+  .act { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 8px; }
+  .sub { order: -1; font-size: 15px; } .main { justify-content: center; min-height: 48px; font-size: 18px; }
+  .pit { min-height: 200px; margin-top: 8px; }
+  .floor { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; padding-top: 9px; padding-bottom: 24px; }
+  .voice { grid-column: 1 / -1; }
+  .floor details { display: contents; } .said { position: static; grid-column: 1 / -1; width: auto; padding: 18px 20px; font-size: 17px; }
+  .made { align-self: center; font-size: 14px; }
+  .cvs { grid-column: 1 / -1; margin: 8px 0 0; display: grid; grid-template-columns: 1fr 1fr; } .cvs span { grid-column: 1 / -1; } .cvs a { justify-content: center; }
+  .stage { min-height: 280px; }
+  .steps { grid-template-columns: 1fr; padding: 12px var(--right) max(20px, env(safe-area-inset-bottom)) var(--left); }
+  .steps button { min-height: 44px; padding: 8px 0; font-size: 17px; }
+  .steps button span { width: auto; margin: 0; padding-left: 24px; position: relative; text-wrap: pretty; }
+  .steps button span::before { position: absolute; left: 0; top: 0; width: 10px; height: 100%; margin: 0; transform: scaleY(0); transform-origin: 50% 0; }
+}
+@media (max-width: 700px) and (max-height: 600px) { .hero { min-height: 100svh; } .pit { min-height: 180px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .land h1 .line span { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+<section class="hero" id="top">
+  <header class="bar">
+    <p class="name">Shady Adel · Egypt</p>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul>
+        <li><a href="https://shadyadel90.github.io/#projects">Products</a></li>
+        <li><a href="https://shadyadel90.github.io/#work">iPhone apps</a></li>
+        <li><a href="https://shadyadel90.github.io/#experience">Experience</a></li>
+        <li><a href="https://shadyadel90.github.io/#about">About</a></li>
+        <li><a href="https://shadyadel90.github.io/#contact">Contact</a></li>
+        <li class="cv">CV: <a href="https://shadyadel90.github.io/Shady-Adel-AI-Product-Engineer-CV.pdf" aria-label="CV: AI product">AI product</a><a href="https://shadyadel90.github.io/Shady-Adel-iOS-CV.pdf" aria-label="CV: iOS">iOS</a></li>
+      </ul>
+    </nav>
+    <button class="motion" data-pause type="button" aria-label="Pause motion"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 1h5v16H2zM11 1h5v16h-5z"/></svg></button>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </header>
+
+  <div class="words">
+    <div class="tabs" role="group" aria-label="Shady Adel">
+      <button type="button" data-view="product" aria-pressed="true">AI Product Engineer</button>
+      <button type="button" data-view="ios" aria-pressed="false">Software Engineer - iOS</button>
+    </div>
+    <h1>I'm Shady. I turn ideas into products.</h1>
+    <div class="act">
+      <a class="main" data-main href="https://shadyadel90.github.io/#projects">See my products</a>
+      <p class="sub">With AI beside me, and real iOS engineering behind me.</p>
+    </div>
+  </div>
+
+  <!-- The heap is drawn on the canvas; the same words are in the list for everyone else. -->
+  <canvas id="heap" aria-hidden="true"></canvas>
+  <div class="pit" id="pit" aria-hidden="true"></div>
+  <ul class="hidden" id="skills"></ul>
+
+  <div class="floor" id="floor-wide"></div>
+</section>
+
+<div class="floor" id="floor">
+  <button class="voice" type="button" data-voice aria-pressed="false">
+    <i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1l15 9L4 19z"/></svg></i>
+    <b>Hear my story · 0:42<span class="track" aria-hidden="true"><span></span></span></b>
+  </button>
+  <details>
+    <summary>Read it instead</summary>
+    <p class="said">Open the App Store, and you'll find Shady's work. Mahmoud ElFar Market, with a full iOS performance plan. TAQA Volt, with filters that find the right charging station. And coming next, another app, moving to SwiftUI, screen by screen. Across the work, launches about eight hundred milliseconds faster, and up to eighty percent less network use. But Shady is about people, too. Curious by nature, and part of Mashrou' Siin, a tech community of more than five hundred. And before all that, the army. A first lieutenant, leading about forty people. The uniform is gone. The habit stayed: take a difficult problem, understand it deeply, and make things better.</p>
+  </details>
+  <p class="made">The voice is computer made.</p>
+  <p class="cvs"><span>Download my CV</span>
+    <a data-cv="product" href="https://shadyadel90.github.io/Shady-Adel-AI-Product-Engineer-CV.pdf">AI product</a>
+    <a data-cv="ios" href="https://shadyadel90.github.io/Shady-Adel-iOS-CV.pdf">iOS</a>
+  </p>
+  <audio preload="none" src="{{asset:public/audio/intro.mp3}}"></audio>
+</div>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <h2 id="how-title"><span>AI helps me build. </span><span>The decisions are mine.</span></h2>
+  <div class="stage" id="stage" aria-hidden="true"><canvas id="scene"></canvas></div>
+  <ol class="steps">
+    <li><button type="button"><span>I plan it and design it first.</span></button></li>
+    <li><button type="button"><span>AI agents do the heavy lifting, each model where it's strongest.</span></button></li>
+    <li><button type="button"><span>I check the work before it goes anywhere.</span></button></li>
+  </ol>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
+const SITE = "https://shadyadel90.github.io/";
+const C = { yellow: "#FFCF24", ink: "#1B1A17", white: "#FFFDF6", green: "#0C5638", pink: "#FF9BC6", sky: "#86CCFF" };
+const ON = { yellow: C.ink, ink: C.yellow, white: C.ink, green: C.white, pink: C.ink, sky: C.ink };
+
+/* ============================================================ words per tab */
+const GROUPS = {
+  "AI": ["LLM features", "Agents", "MCP", "Prompt engineering"],
+  "AI tools": ["Claude", "Codex", "Cursor", "Gemini"],
+  "iPhone": ["Swift", "SwiftUI", "UIKit", "Combine", "Objective-C"],
+  "Engineering": ["MVVM-C", "VIPER", "SOLID", "Concurrency", "Unit and UI tests", "CI/CD"],
+  "Backend": ["Node.js", "TypeScript", "PostgreSQL", "Docker"],
+};
+// Corners [top left, top right, bottom right, bottom left] as parts of the short side.
+const bar = [.14, .14, .14, .14], round = [.5, .5, .5, .5], dome = [1, 1, .1, .1], bowl = [.1, .1, 1, 1],
+  leaf = [.9, .1, .9, .1], quarter = [.1, 1, .1, .1], slice = [.1, .1, .1, 1];
+// `icon` is the tiling, on a 12 x 12 grid: word, colour, x, y, width, height, loose shape.
+// `more` are pieces that stay outside the icon on wide screens: word, colour, width, height, shape.
+const VIEWS = {
+  product: {
+    title: "Shady Adel, AI Product Engineer", href: SITE + "#projects", button: "See my products",
+    sub: "With AI beside me, and real iOS engineering behind me.",
+    wide: ["I'm Shady. I turn", "ideas into products."], tall: ["I'm Shady.", "I turn ideas", "into products."],
+    groups: ["AI", "AI tools", "Backend", "iPhone", "Engineering"],
+    icon: [
+      ["MCP", "pink", 0, 0, 4, 4, round], ["Agents", "ink", 4, 0, 8, 2.4, bar], ["LLM features", "white", 4, 2.4, 8, 1.6, round],
+      ["Claude", "green", 0, 4, 7, 3, dome], ["Codex", "sky", 7, 4, 5, 1.5, bar], ["SwiftUI", "pink", 7, 5.5, 5, 1.5, round],
+      ["Prompt engineering", "ink", 0, 7, 12, 1.8, bar], ["Swift", "pink", 0, 8.8, 3.7, 3.2, leaf], ["Gemini", "sky", 3.7, 8.8, 4.6, 1.6, round],
+      ["TypeScript", "white", 3.7, 10.4, 4.6, 1.6, bar], ["Cursor", "green", 8.3, 8.8, 3.7, 3.2, quarter],
+    ],
+    more: [["Node.js", "white", 4, 3, slice], ["Docker", "pink", 5, 2.4, bowl], ["PostgreSQL", "sky", 6, 1.7, bar], ["UIKit", "ink", 3.4, 3.4, round]],
+  },
+  ios: {
+    title: "Shady Adel, Software Engineer - iOS", href: SITE + "?ios#work", button: "See my iPhone apps",
+    sub: "Groceries and car charging, live on the App Store.",
+    wide: ["I'm Shady. I build iPhone apps", "that open fast and feel easy."], tall: ["I'm Shady. I build", "iPhone apps that open", "fast and feel easy."],
+    groups: ["iPhone", "Engineering", "AI", "AI tools", "Backend"],
+    icon: [
+      ["Swift", "green", 0, 0, 6.8, 3.4, dome], ["SwiftUI", "sky", 6.8, 0, 5.2, 3.4, leaf], ["CI/CD", "ink", 0, 3.4, 3.4, 3.4, round],
+      ["Concurrency", "white", 3.4, 3.4, 8.6, 1.8, bar], ["Combine", "pink", 3.4, 5.2, 4, 1.6, round], ["Objective-C", "green", 7.4, 5.2, 4.6, 1.6, bar],
+      ["Unit and UI tests", "white", 0, 6.8, 12, 1.7, bar], ["UIKit", "ink", 0, 8.5, 3.5, 3.5, round], ["VIPER", "sky", 3.5, 8.5, 4.7, 1.75, round],
+      ["MVVM-C", "green", 3.5, 10.25, 4.7, 1.75, bar], ["SOLID", "pink", 8.2, 8.5, 3.8, 3.5, quarter],
+    ],
+    more: [["Claude", "green", 5, 2.5, bowl], ["Agents", "pink", 4, 3, leaf], ["MCP", "sky", 3.4, 3.4, round], ["Codex", "ink", 4.6, 1.8, bar]],
+  },
+};
+
+/* ================================================= motion on, motion paused */
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let paused = calm.matches;
+const scenes = [];                                    // each one: { el, seen, frame(dt), still() }
+let last = 0, raf = 0;
+function tick(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now; raf = 0;
+  for (const s of scenes) if (s.seen) s.frame(dt);
+  run();
+}
+function run() {
+  if (raf || paused || document.hidden || !scenes.some((s) => s.seen)) return;
+  if (performance.now() - last > 200) last = performance.now();
+  raf = requestAnimationFrame(tick);
+}
+const seen = new IntersectionObserver((list) => { for (const e of list) scenes.find((s) => s.el === e.target).seen = e.isIntersecting; run(); });
+document.addEventListener("visibilitychange", run);
+const ICONS = { pause: "M2 1h5v16H2zM11 1h5v16h-5z", play: "M3 0l15 9L3 18z" };
+function setPaused(p) {
+  paused = p; document.documentElement.classList.toggle("stopped", p);
+  $("[data-pause]").setAttribute("aria-label", p ? "Play motion" : "Pause motion");
+  $("[data-pause] path").setAttribute("d", p ? ICONS.play : ICONS.pause);
+  if (p) { cancelAnimationFrame(raf); raf = 0; } else run();
+}
+$("[data-pause]").onclick = () => setPaused(!paused);
+calm.addEventListener("change", () => { setPaused(calm.matches); if (paused) scenes.forEach((s) => s.still()); });
+
+function sharpen(canvas, w, h) {
+  const r = Math.min(2, devicePixelRatio || 1);
+  canvas.width = Math.round(w * r); canvas.height = Math.round(h * r);
+  canvas.style.width = w + "px"; canvas.style.height = h + "px";
+  const c = canvas.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0); return c;
+}
+/** A box with four free corners, centred on 0,0. Every piece on the page is one of these. */
+function box(c, w, h, r) {
+  const x = w / 2, y = h / 2, H = Math.PI / 2;
+  c.beginPath();
+  c.arc(-x + r[0], -y + r[0], r[0], 2 * H, 3 * H); c.arc(x - r[1], -y + r[1], r[1], 3 * H, 4 * H);
+  c.arc(x - r[2], y - r[2], r[2], 0, H); c.arc(-x + r[3], y - r[3], r[3], H, 2 * H); c.closePath();
+}
+
+/* ======================================================= headline: all width */
+// Every line has the same size; the width axis of the letters makes it fill the line.
+const h1 = $("h1"), AXIS = [60, 80, 100, 125, 150];
+function setHeadline(view, animate) {
+  const v = VIEWS[view], lines = innerWidth <= 700 ? v.tall : v.wide;
+  let n = 0;
+  h1.setAttribute("aria-label", v.wide.join(" "));
+  h1.innerHTML = lines.map((l) => `<span class="line" aria-hidden="true">${[...l].map((ch) =>
+    `<span style="--d:${90 + n++ * 13 + Math.round(rand(0, 110))};--r:${Math.round(rand(-28, 28))}deg">${ch === " " ? "&nbsp;" : ch}</span>`).join("")}</span>`).join("");
+  document.documentElement.classList.remove("land"); void h1.offsetWidth;
+  fitHeadline();
+  if (animate) document.documentElement.classList.add("land");
+}
+/** Gives all lines one size (at most `tallest`) and sets the width of the letters per line. */
+function justify(box, lines, tallest) {
+  box.style.fontSize = "100px";
+  const cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const widths = lines.map((l) => AXIS.map((a) => { l.style.fontStretch = a + "%"; return l.getBoundingClientRect().width / 100; }));
+  const size = Math.min(tallest, ...widths.map((w) => room / w[0]));
+  box.style.fontSize = size + "px";
+  lines.forEach((l, i) => {
+    const want = room / size, w = widths[i]; let k = 0;
+    while (k < AXIS.length - 2 && w[k + 1] < want) k++;
+    l.style.fontStretch = clamp(mix(AXIS[k], AXIS[k + 1], (want - w[k]) / (w[k + 1] - w[k])), 60, 150) + "%";
+  });
+}
+function fitHeadline() {
+  const lines = $$(".line", h1), small = innerWidth <= 700;
+  justify(h1, lines, Math.max(small ? 118 : 150, innerHeight * (small ? .21 : .235)) / (.9 * lines.length));
+  const h2 = $(".how h2"); justify(h2, $$("span", h2), small ? 44 : clamp(innerHeight * .088, 44, 104));
+}
+
+/* ================================================== small rigid body physics */
+// Convex shapes, SAT with clipped contacts, sequential impulses kept between steps.
+const STEP = 1 / 120, GRAVITY = 2700, SLOP = .4;
+class Body {
+  constructor(x, y, w, h, corners, still) {
+    Object.assign(this, { x, y, a: 0, vx: 0, vy: 0, va: 0, w, h, corners, still: !!still, id: Body.n = (Body.n || 0) + 1, solid: true });
+    this.shape(1);
+  }
+  /** Outline at a scale; `square` 0..1 turns the loose shape into its square tile. */
+  shape(scale, square = 0) {
+    const w = this.w * scale, h = this.h * scale, s = Math.min(w, h);
+    let r = this.corners.map((k) => k * s * (1 - square));
+    // Round corners may not be longer than the sides they share.
+    const f = Math.min(1, w / (r[0] + r[1] || 1), w / (r[2] + r[3] || 1), h / (r[0] + r[3] || 1), h / (r[1] + r[2] || 1)); r = r.map((k) => k * f);
+    const at = [[-w / 2 + r[0], -h / 2 + r[0]], [w / 2 - r[1], -h / 2 + r[1]], [w / 2 - r[2], h / 2 - r[2]], [-w / 2 + r[3], h / 2 - r[3]]], pts = [];
+    at.forEach(([cx, cy], i) => {
+      const n = r[i] < 1 ? 0 : r[i] < 14 ? 2 : 7;
+      for (let k = 0; k <= n; k++) {
+        const t = Math.PI + (i + (n ? k / n : 0)) * Math.PI / 2, p = [cx + Math.cos(t) * r[i], cy + Math.sin(t) * r[i]], q = pts[pts.length - 1];
+        if (n === 0) { p[0] = i === 0 || i === 3 ? -w / 2 : w / 2; p[1] = i < 2 ? -h / 2 : h / 2; }
+        if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > .6) pts.push(p);
+      }
+    });
+    if (Math.hypot(pts[0][0] - pts.at(-1)[0], pts[0][1] - pts.at(-1)[1]) < .6) pts.pop();
+    this.pts = pts; this.r = r; this.dw = w; this.dh = h;
+    const n = pts.length; this.px = new Float64Array(n); this.py = new Float64Array(n); this.nx = new Float64Array(n); this.ny = new Float64Array(n);
+    const m = w * h; this.im = this.still ? 0 : 1 / m; this.ii = this.still ? 0 : 12 / (m * (w * w + h * h));
+    this.place();
+  }
+  place() {
+    const c = Math.cos(this.a), s = Math.sin(this.a), { px, py, nx, ny, pts } = this, n = pts.length;
+    let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+    for (let i = 0; i < n; i++) {
+      const x = px[i] = this.x + pts[i][0] * c - pts[i][1] * s, y = py[i] = this.y + pts[i][0] * s + pts[i][1] * c;
+      if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y;
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ex = px[j] - px[i], ey = py[j] - py[i], d = Math.hypot(ex, ey) || 1; nx[i] = ey / d; ny[i] = -ex / d;
+    }
+    this.l = l; this.rr = r; this.t = t; this.b = b;
+  }
+  push(x, y, rx, ry, k = 1) { this.vx += x * this.im * k; this.vy += y * this.im * k; this.va += (rx * y - ry * x) * this.ii * k; }
+  has(x, y) { for (let i = 0; i < this.pts.length; i++) if ((x - this.px[i]) * this.nx[i] + (y - this.py[i]) * this.ny[i] > 0) return false; return true; }
+}
+/** The side of `a` that `b` is furthest from. */
+function side(a, b, out) {
+  let best = -1e9, edge = 0;
+  for (let i = 0; i < a.px.length; i++) {
+    const nx = a.nx[i], ny = a.ny[i], o = a.px[i] * nx + a.py[i] * ny; let low = 1e9;
+    for (let k = 0; k < b.px.length; k++) { const d = b.px[k] * nx + b.py[k] * ny - o; if (d < low) { low = d; if (low < best) break; } }
+    if (low > best) { best = low; edge = i; if (best > 0) break; }
+  }
+  out.gap = best; out.edge = edge; return out;
+}
+const s1 = {}, s2 = {};
+function touchPoints(a, b) {
+  if (side(a, b, s1).gap > 0 || side(b, a, s2).gap > 0) return [];
+  const flip = s2.gap > s1.gap + .25, A = flip ? b : a, B = flip ? a : b, i = flip ? s2.edge : s1.edge, j = (i + 1) % A.px.length;
+  const nx = A.nx[i], ny = A.ny[i], tx = -ny, ty = nx;
+  let e = 0, low = 2;
+  for (let k = 0; k < B.px.length; k++) { const d = B.nx[k] * nx + B.ny[k] * ny; if (d < low) { low = d; e = k; } }
+  const f = (e + 1) % B.px.length;
+  let p = { x: B.px[e], y: B.py[e] }, q = { x: B.px[f], y: B.py[f] };
+  // Cut the touching side to the length of the side it rests on.
+  const lo = A.px[i] * tx + A.py[i] * ty, hi = A.px[j] * tx + A.py[j] * ty, from = Math.min(lo, hi), to = Math.max(lo, hi);
+  const cut = (u, v) => {
+    const du = u.x * tx + u.y * ty, dv = v.x * tx + v.y * ty, c = clamp(du, from, to);
+    return c === du || Math.abs(dv - du) < 1e-9 ? u : { x: mix(u.x, v.x, (c - du) / (dv - du)), y: mix(u.y, v.y, (c - du) / (dv - du)) };
+  };
+  const P = cut(p, q), Q = cut(q, p), o = A.px[i] * nx + A.py[i] * ny, s = flip ? -1 : 1, list = [];
+  [P, Q].forEach((c, k) => {
+    const gap = c.x * nx + c.y * ny - o;
+    if (gap <= 0) list.push({ x: c.x, y: c.y, nx: nx * s, ny: ny * s, gap, key: k + (flip ? 2 : 0), n: 0, t: 0 });
+  });
+  return list;
+}
+class World {
+  bodies = []; walls = []; kept = new Map(); quiet = 0;
+  wake() { this.quiet = 0; }
+  get asleep() { return this.quiet > .5; }
+  step(extra) {
+    const h = STEP, all = this.bodies.filter((b) => b.solid);
+    for (const b of all) { b.vy += GRAVITY * h; b.va += -Math.sin(b.a) * 9 * h; if (!b.under) b.vy = Math.min(b.vy, 1500); const d = 1 - .15 * h; b.vx *= d; b.va *= 1 - 1.4 * h; b.place(); }
+    extra();
+    const kept = new Map(), pairs = [];
+    const meet = (a, b) => {
+      if (a.rr < b.l || b.rr < a.l || a.b < b.t || b.b < a.t) return;
+      const list = touchPoints(a, b); if (!list.length) return;
+      const key = a.id * 4096 + b.id, old = this.kept.get(key); kept.set(key, list);
+      for (const c of list) {
+        c.ax = c.x - a.x; c.ay = c.y - a.y; c.bx = c.x - b.x; c.by = c.y - b.y;
+        const an = c.ax * c.ny - c.ay * c.nx, bn = c.bx * c.ny - c.by * c.nx, at = c.ax * c.nx + c.ay * c.ny, bt = c.bx * c.nx + c.by * c.ny;
+        c.mn = 1 / (a.im + b.im + an * an * a.ii + bn * bn * b.ii); c.mt = 1 / (a.im + b.im + at * at * a.ii + bt * bt * b.ii);
+        const vn = (b.vx - b.va * c.by - a.vx + a.va * c.ay) * c.nx + (b.vy + b.va * c.bx - a.vy - a.va * c.ax) * c.ny;
+        c.aim = Math.max(Math.min(420, -.14 / h * Math.min(0, c.gap + SLOP)), vn < -170 ? -.22 * vn : 0);
+        const o = old && old.find((k) => k.key === c.key && Math.hypot(k.x - c.x, k.y - c.y) < 14);
+        if (o) { c.n = o.n; c.t = o.t; const x = c.nx * c.n - c.ny * c.t, y = c.ny * c.n + c.nx * c.t; a.push(-x, -y, c.ax, c.ay); b.push(x, y, c.bx, c.by); }
+      }
+      pairs.push([a, b, list]);
+    };
+    all.forEach((a, i) => {
+      for (const w of this.walls) if (!w.lid || a.under) meet(w, a);
+      for (let k = i + 1; k < all.length; k++) meet(a, all[k]);
+    });
+    for (let it = 0; it < 12; it++) for (const [a, b, list] of pairs) for (const c of list) {
+      let dx = b.vx - b.va * c.by - a.vx + a.va * c.ay, dy = b.vy + b.va * c.bx - a.vy - a.va * c.ax;
+      const n0 = c.n; c.n = Math.max(0, n0 + c.mn * (c.aim - dx * c.nx - dy * c.ny));
+      let x = c.nx * (c.n - n0), y = c.ny * (c.n - n0); a.push(-x, -y, c.ax, c.ay); b.push(x, y, c.bx, c.by);
+      dx = b.vx - b.va * c.by - a.vx + a.va * c.ay; dy = b.vy + b.va * c.bx - a.vy - a.va * c.ax;
+      const t0 = c.t, m = .52 * c.n; c.t = clamp(t0 - c.mt * (-dx * c.ny + dy * c.nx), -m, m);
+      x = -c.ny * (c.t - t0); y = c.nx * (c.t - t0); a.push(-x, -y, c.ax, c.ay); b.push(x, y, c.bx, c.by);
+    }
+    this.kept = kept;
+    let fast = 0;
+    for (const b of all) {
+      b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h;
+      fast = Math.max(fast, Math.abs(b.vx), Math.abs(b.vy), Math.abs(b.va) * 60);
+    }
+    this.quiet = fast < 9 ? this.quiet + h : 0;
+  }
+}
+
+/* ================================================================= the heap */
+const heap = (() => {
+  const hero = $(".hero"), pit = $("#pit"), canvas = $("#heap"), world = new World();
+  const STRETCH = ["ultra-condensed", "extra-condensed", "condensed", "semi-condensed", "normal", "semi-expanded", "expanded", "extra-expanded"];
+  let ctx, W = 0, H = 0, top = 0, view = "product", scale = 1, icon = { x: 0, y: 0, s: 0 };
+  let mode = "loose", clock = 0, next = 5.2, hop = 2.4, called = false, corner = 0, pulse = 0, pulseV = 0, sway = 0, grab = null, left = 0;
+  const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, t: 0 };
+
+  function layout() {
+    const a = hero.getBoundingClientRect(), b = pit.getBoundingClientRect();
+    W = a.width; H = b.bottom - a.top; top = b.top - a.top;
+    ctx = sharpen(canvas, W, H); canvas.style.top = canvas.style.left = 0;
+    const s = Math.min(b.height - 18, W - 40, 560);
+    icon = { x: W / 2, y: H - s / 2 - 8, s };
+    const v = VIEWS[view], more = W > 900 ? v.more : [];
+    // One size for all pieces, so that the heap fills about half of its room.
+    const area = 144 + more.reduce((n, m) => n + m[2] * m[3], 0), u = s / 12;
+    scale = Math.min(Math.sqrt((W > 900 ? .62 : .52) * W * b.height / area) / u, W * .74 / s);
+    const wall = (x, y, w, h, lid) => Object.assign(new Body(x, y, w, h, [0, 0, 0, 0], true), { lid });
+    world.walls = [wall(W / 2, H + 200, W * 3, 400), wall(-200, H - 3000, 400, 8000), wall(W + 200, H - 3000, 400, 8000), wall(W / 2, top - 200, W * 3, 400, true)];
+    world.kept.clear();
+  }
+  function make([word, colour, x, y, w, h, corners], joins) {
+    const u = icon.s / 12, b = new Body(0, 0, w * u * scale, h * u * scale, corners);
+    Object.assign(b, { word, colour, joins, tile: [x + w / 2, y + h / 2], m: 0, mv: 0 });
+    // The cut of the letters that gives the largest word, fully inside the shape.
+    const down0 = corners === dome || corners === quarter ? .07 : corners === bowl || corners === slice ? -.05 : 0; b.drop = down0;
+    let best = 0;
+    for (const s of STRETCH) {
+      const font = `900 ${s} 100px Anybody`; ctx.font = font; const m = ctx.measureText(word), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent;
+      let size = Math.min(b.w * .9 / m.width, b.h * .74 / (up + down));
+      const inside = () => [-1, 1].every((k) => b.has(k * m.width * size * .52, b.h * down0 - up * size * .58) && b.has(k * m.width * size * .52, b.h * down0 + up * size * .58));
+      for (let k = 0; k < 40 && !inside(); k++) size *= .96;
+      if (size < best * .97) continue;
+      best = Math.max(best, size); b.font = font; b.size = size; b.base = (up - down * .8) / 2;
+      // In the icon the word fits its square tile, and keeps clear of the round corners of the icon.
+      const cut = joins && h < 3.6 && (x === 0 || x + w === 12) && (y === 0 || y + h === 12) ? .7 : 0;
+      b.shy = cut * (x === 0 ? .5 : -.5) * u; b.tileSize = Math.min((w - cut) * u * .86 / m.width, h * u * .7 / (up + down));
+    }
+    return b;
+  }
+  function pieces() {
+    const v = VIEWS[view], list = v.icon.map((p) => make(p, true));
+    if (W > 900) for (const [word, colour, w, h, corners] of v.more) list.push(make([word, colour, 0, 0, w, h, corners], false));
+    return list;
+  }
+  /** Old pieces fall through the floor, new ones come from above. */
+  function fill() {
+    for (const b of world.bodies) if (!b.gone) { b.gone = true; b.solid = false; b.vy = Math.max(b.vy, -260); b.va = rand(-3, 3); }
+    grab = null; corner = 0; pulse = pulseV = 0;
+    const list = pieces().sort(() => Math.random() - .5), n = list.length;
+    list.forEach((b, i) => {
+      const lane = (i * .618 + .3) % 1;
+      b.x = clamp(lane * W + rand(-20, 20), b.w / 2 + 8, W - b.w / 2 - 8); b.a = rand(-.3, .3); b.va = rand(-.6, .6);
+      b.y = -b.h - i * 2100 / n; b.vy = 1000; b.place();
+    });
+    world.bodies.push(...list); world.wake(); mode = "loose"; clock = 0; next = 5.2; hop = 2.6;
+  }
+  const home = (b) => [icon.x + (b.tile[0] / 12 - .5) * icon.s, icon.y + (b.tile[1] / 12 - .5) * icon.s];
+  function gather() {
+    mode = "gather"; clock = 0; grab = null; world.wake();
+    for (const b of world.bodies) if (b.joins && !b.gone) { b.solid = false; b.wait = (12 - b.tile[1]) * .028 + rand(0, .06); b.a = Math.atan2(Math.sin(b.a), Math.cos(b.a)); }
+  }
+  function release() {
+    mode = "loose"; clock = 0; next = 8.6; hop = 2.6; world.wake(); world.kept.clear();
+    for (const b of world.bodies) if (b.joins && !b.gone) {
+      const [x, y] = home(b); b.solid = true; b.under = true; b.vx = (x - icon.x) * 4.2; b.vy = (y - icon.y) * 2 - 260; b.va = rand(-2.2, 2.2);
+    }
+  }
+  function spring(b, h) {
+    if ((b.wait -= h) > 0) { b.vx *= .97; b.vy *= .97; b.x += b.vx * h; b.y += b.vy * h; return; }
+    const [x, y] = home(b), k = 190, c = 21;
+    b.vx += ((x - b.x) * k - b.vx * c) * h; b.vy += ((y - b.y) * k - b.vy * c) * h; b.va += (-b.a * k - b.va * c) * h;
+    b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h; b.m = Math.min(1, b.m + h * 2.6);
+  }
+  function step(h) {
+    clock += h;
+    for (const b of world.bodies) {
+      if (b.gone) { b.vy += GRAVITY * h; b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h; }
+      else if (b.joins && mode === "gather") spring(b, h);
+      else if (b.m > 0) { b.m = Math.max(0, b.m - h * 2.2); resize(b); }
+      if (!b.under && b.solid && b.t > top + 2) b.under = true;
+    }
+    if (mode === "gather") {
+      // The corners are cut round only when everything is in place: now it is an app icon.
+      if (clock > 1.05) { if (!corner) pulseV = 1.5; corner = Math.min(1, corner + h * 5); }
+      if (clock > 3.9 && !called) release();
+    } else {
+      corner = Math.max(0, corner - h * 12);
+      if (clock > next || (called && clock > .9)) gather();
+      else if (clock > hop) { hop = clock + rand(.55, .8); jump(); }
+    }
+    pulseV += (-pulse * 380 - pulseV * 16) * h; pulse += pulseV * h;
+    if (!world.asleep) world.step(forces);
+  }
+  const resize = (b) => { const e = b.m * b.m * (3 - 2 * b.m); b.shape(mix(1, 1 / scale, e), e); };
+  /** One piece near the top gets restless, so the heap is never dead. */
+  function jump() {
+    const free = world.bodies.filter((b) => b.solid && !b.gone && b.under).sort((a, b) => a.y - b.y); if (!free.length) return;
+    const b = free[Math.floor(Math.random() * Math.min(free.length, 6))];
+    b.vy -= Math.sqrt(2 * GRAVITY * (H - top) * rand(.07, .15)); b.va += rand(-1, 1) - Math.atan2(Math.sin(b.a), Math.cos(b.a)) * 2.6;      // and turns its word upright
+     b.vx += rand(-60, 60); world.wake();
+  }
+  function forces() {
+    if (mode === "gather") for (const b of world.bodies) if (b.solid) {         // make room for the icon
+      const d = b.x - icon.x, room = icon.s / 2 + (b.rr - b.l) / 2 + 14 - Math.abs(d); if (room > 0) b.vx += Math.sign(d || 1) * Math.min(90, room * 1.2);
+    }
+    if (!grab) return;
+    const { b, x, y } = grab, c = Math.cos(b.a), s = Math.sin(b.a), rx = x * c - y * s, ry = x * s + y * c;
+    const wx = clamp((pointer.x - b.x - rx) * 18, -2600, 2600), wy = clamp((pointer.y - b.y - ry) * 18, -2600, 2600);
+    const m = 1 / (b.im + (rx * rx + ry * ry) * b.ii);
+    b.push((wx - b.vx + b.va * ry) * m, (wy - b.vy - b.va * rx) * m, rx, ry, .5); b.va *= .985; world.wake();
+  }
+
+  function piece(b) {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+    const whole = b.joins && mode === "gather" && corner > 0 ? .7 : 0;      // no hairlines between tiles
+    box(ctx, b.dw + whole, b.dh + whole, b.r); ctx.fillStyle = C[b.colour]; ctx.fill();
+    const k = mix(b.size, b.tileSize, b.m); ctx.scale(k, k);
+    ctx.font = b.font; ctx.textAlign = "center"; ctx.fillStyle = ON[b.colour];
+    ctx.fillText(b.word, b.shy * b.m / k, b.base + b.drop * (1 - b.m) * b.dh / k); ctx.restore();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const b of world.bodies) if (!(b.joins && mode === "gather") || b.gone) piece(b);
+    if (mode !== "gather") return;
+    ctx.save();
+    if (corner) {
+      const s = icon.s + 1, z = 1 + pulse;
+      ctx.translate(icon.x, icon.y); ctx.scale(z, z); ctx.rotate(Math.sin(sway * 2.6) * .014);
+      box(ctx, s, s, Array(4).fill(s * .225 * corner)); ctx.clip(); ctx.translate(-icon.x, -icon.y);
+    }
+    for (const b of world.bodies) if (b.joins && !b.gone) piece(b);
+    ctx.restore();
+  }
+
+  /** Reduced motion: the finished icon, with the other pieces already at rest beside it. */
+  function still() {
+    world.bodies = pieces(); mode = "gather"; clock = 2; corner = 1; pulse = sway = 0; grab = null;
+    let n = 0;
+    for (const b of world.bodies) {
+      if (b.joins) { b.solid = false; b.m = 1; b.wait = 0; [b.x, b.y] = home(b); resize(b); }
+      else { b.x = n % 2 ? mix(W, icon.x + icon.s / 2, n > 1 ? .7 : .3) : mix(0, icon.x - icon.s / 2, n > 1 ? .7 : .3); b.y = top + b.h * .7; b.a = (n % 2 ? -.2 : .24); b.under = true; n++; }
+    }
+    for (const b of world.bodies) if (b.solid) b.place();
+    for (let i = 0; i < 700; i++) world.step(forces);
+    for (const b of world.bodies) b.vx = b.vy = b.va = 0;
+    draw();
+  }
+
+  const scene = {
+    el: hero, seen: true, still,
+    frame(dt) {
+      sway += dt; left = Math.min(left + dt, .1);
+      const awake = !world.asleep || mode === "gather" || corner || world.bodies.some((b) => b.gone);
+      while (left >= STEP) { step(STEP); left -= STEP; }
+      for (const b of world.bodies) if (b.joins && mode === "gather" && b.wait <= 0) resize(b);
+      world.bodies = world.bodies.filter((b) => !b.gone || b.y < H + 400);
+      if (awake || !world.asleep) draw();
+    },
+    show(id) { view = id; layout(); if (paused) still(); else fill(); },
+    resize() {
+      const a = hero.getBoundingClientRect(), b = pit.getBoundingClientRect();
+      if (Math.abs(a.width - W) < 1 && Math.abs(b.bottom - a.top - H) < 1 && Math.abs(b.top - a.top - top) < 1) return;
+      world.bodies = []; scene.show(view);
+    },
+    call(on) { called = on; },
+  };
+
+  // Pointer: take and throw. A finger moving up or down still scrolls the page.
+  const at = (e) => {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dt = Math.max(8, e.timeStamp - pointer.t);
+    pointer.vx = clamp((x - pointer.x) / dt * 1000, -3000, 3000); pointer.vy = clamp((y - pointer.y) / dt * 1000, -3000, 3000);
+    Object.assign(pointer, { x, y, t: e.timeStamp });
+  };
+  const under = () => world.bodies.findLast((b) => b.solid && !b.gone && b.has(pointer.x, pointer.y));
+  let start = null;
+  pit.addEventListener("pointerdown", (e) => {
+    at(e); if (paused || e.button) return;
+    start = { x: pointer.x, y: pointer.y, moved: false };
+    const b = under(); if (!b) return;
+    const c = Math.cos(b.a), s = Math.sin(b.a), dx = pointer.x - b.x, dy = pointer.y - b.y;
+    grab = { b, x: dx * c + dy * s, y: dy * c - dx * s }; pit.setPointerCapture(e.pointerId); pit.style.cursor = "grabbing"; world.wake();
+  });
+  pit.addEventListener("pointermove", (e) => {
+    at(e); if (paused) return;
+    if (start && Math.hypot(pointer.x - start.x, pointer.y - start.y) > 8) start.moved = true;
+    if (grab) return;
+    pit.style.cursor = under() ? "grab" : "";
+    if (e.pointerType === "mouse") for (const b of world.bodies) if (b.solid && !b.gone) {      // passing by gives a nudge
+      const dx = b.x - pointer.x, dy = b.y - pointer.y, near = 1 - Math.hypot(dx, dy) / (70 + b.w / 2);
+      if (near > 0) { b.vx += clamp(pointer.vx * .05 * near, -70, 70); b.vy -= Math.min(60, Math.abs(pointer.vx) * .04 * near); b.va += clamp(pointer.vx * .0005 * near, -.6, .6); world.wake(); }
+    }
+  });
+  const drop = (e) => {
+    if (e.type === "pointerup" && start && !start.moved && !paused) for (const b of world.bodies) if (b.solid && !b.gone) {   // a tap is a kick
+      const dx = b.x - pointer.x, dy = b.y - pointer.y, d = Math.hypot(dx, dy), k = clamp(1.25 - d / (150 + b.w / 2)); if (!k) continue;
+      b.vx += clamp(dx * 6, -420, 420) * k; b.vy -= Math.sqrt(2 * GRAVITY * (H - top) * .42) * k; b.va += clamp(dx * .04, -3, 3) * k; world.wake();
+    }
+    grab = start = null; pit.style.cursor = "";
+  };
+  pit.addEventListener("pointerup", drop); pit.addEventListener("pointercancel", drop);
+  return scene;
+})();
+
+/* ================================================== how I work: the picture */
+const how = (() => {
+  const stage = $("#stage"), canvas = $("#scene"), steps = $$(".steps li");
+  // The build: six pieces on a 6 x 6 grid, with one big circle running across them.
+  // colour, colour of the circle, x, y, w, h, who brings it, when (start, end of the trip).
+  const PARTS = [
+    { c: "yellow", d: "ink", x: 0, y: 0, w: 3, h: 2, by: "fly", t: [.36, .7] },
+    { c: "sky", d: "white", x: 3, y: 0, w: 3, h: 3, by: "fly", t: [.46, .82] },
+    { c: "ink", d: "yellow", x: 0, y: 2, w: 3, h: 2, by: "walk", t: [.2, .54] },
+    { c: "white", d: "ink", x: 3, y: 3, w: 3, h: 1, by: "lift", t: [.26, .6] },
+    { c: "white", d: "sky", x: 0, y: 4, w: 2, h: 2, by: "walk", t: [0, .3] },
+    { c: "green", d: "yellow", x: 2, y: 4, w: 4, h: 2, by: "lift", t: [.04, .36] },
+  ];
+  const WRONG = 1, RADIUS = 1.35;
+  const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, seg = (t, a, b) => clamp((t - a) / (b - a)), out = (t) => 1 - (1 - clamp(t)) ** 3;
+  const pop = (t) => { t = clamp(t); return t === 0 ? 0 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; };
+  // Seconds. On a wide screen all three places are in view and one act follows the other;
+  // on a phone the picture travels along with the build.
+  const WIDE = { plan: [.2, 3.3], build: [2.7, 7.9], check: [7.7, 11.6], rest: 13.2, end: 14.5 };
+  const TALL = { plan: [.2, 3.1], go1: [3.2, 4.2], build: [3.9, 8.7], go2: [8.8, 9.8], check: [9.7, 13.5], rest: 14.6, end: 16 };
+  let c, W = 0, H = 0, U = 40, D = 400, wide = true, time = 0, ground = 0, deck = 0, lift = 0, active = -1;
+  const T = () => wide ? WIDE : TALL;
+
+  function layout() {
+    W = stage.clientWidth; H = stage.clientHeight; wide = W > 700; lift = stage.offsetTop; canvas.style.left = 0; canvas.style.top = -lift + "px";
+    c = sharpen(canvas, W, H + lift); c.translate(0, lift);      // the picture may pass behind the title
+    U = wide ? Math.min((H - 24) / 9.4, W / 3 * .65 / 6) : Math.min((H - 10) / 8.9, W * .6 / 6);
+    D = wide ? W / 3 : W * 1.12; ground = H; deck = ground - U * 1.15;
+    $(".steps").style.setProperty("--build", U * 6 + "px");
+  }
+
+  /* pieces of the picture; all sizes in U, the side of one grid square */
+  const cell = (p) => [(p.x + p.w / 2 - 3) * U, (p.y + p.h / 2 - 6) * U];
+  const corners = (p) => [p.x === 0 && p.y === 0, p.x + p.w === 6 && p.y === 0, p.x + p.w === 6 && p.y + p.h === 6, p.x === 0 && p.y + p.h === 6].map((k) => k ? RADIUS * U : U * .08);
+  function part(p, x, y, turn = 0, size = 1) {
+    c.save(); c.translate(x, y); c.rotate(turn); c.scale(size, size);
+    box(c, p.w * U + .6, p.h * U + .6, corners(p)); c.fillStyle = C[p.c]; c.fill(); c.clip();
+    c.beginPath(); c.arc((3 - p.x - p.w / 2) * U, (3 - p.y - p.h / 2) * U, 2 * U, 0, TAU); c.fillStyle = C[p.d]; c.fill(); c.restore();
+  }
+  function frame(p, x, y, size) {
+    if (size <= 0) return; const g = U * .1;
+    c.save(); c.translate(x, y); c.scale(size, size); box(c, p.w * U - g * 2, p.h * U - g * 2, corners(p).map((r) => Math.max(U * .06, r - g)));
+    c.lineWidth = Math.max(2.5, U * .09); c.strokeStyle = C.ink; c.stroke(); c.restore();
+  }
+  const block = (x, y, w, h, r, fill) => { c.save(); c.translate(x + w / 2, y + h / 2); box(c, w, h, Array.isArray(r) ? r : [r, r, r, r]); c.fillStyle = fill; c.fill(); c.restore(); };
+  const disc = (x, y, r, fill) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = fill; c.fill(); };
+  function wheel(x, y, r, roll) {
+    disc(x, y, r, C.ink); c.save(); c.translate(x, y); c.rotate(roll / r); block(-r * .62, -r * .14, r * 1.24, r * .28, r * .14, C.white); c.restore();
+  }
+  function cart(x) {
+    block(x - U * 3.35, deck, U * 6.7, U * .42, U * .12, C.ink);
+    for (const k of [-2.2, 2.2]) wheel(x + k * U, ground - U * .46, U * .46, x);
+  }
+
+  /* three kinds of agents, each good at its own kind of load */
+  function walker(x, y, p, dir) {                       // long legs, pushes from the side
+    const bx = x - dir * (p.w / 2 + 1.05) * U, by = y - U * .1, stride = Math.sin(x / U * 1.5) * U * .45;
+    c.lineCap = "round"; c.lineWidth = U * .3; c.strokeStyle = C.green;
+    for (const s of [-1, 1]) { const fx = bx + s * (stride + U * .1) - dir * U * .1, lift = Math.max(0, s * Math.cos(x / U * 1.5)) * U * .22; c.beginPath(); c.moveTo(bx, by); c.lineTo(fx, ground - U * .16 - lift); c.lineTo(fx + dir * U * .3, ground - U * .16 - lift); c.stroke(); }
+    block(bx, by - U * .16, dir * U * 1.0, U * .32, 0, C.green); block(bx - U * .8, by - U * .7, U * 1.6, U * 1.4, [U * .7, U * .7, U * .3, U * .3], C.green); disc(bx + dir * U * .3, by - U * .12, U * .24, C.white);
+  }
+  function lifter(x, y, p, dir) {                       // wheels, a mast and a fork under the load
+    const bx = x - dir * (p.w / 2 + 1.0) * U;
+    block(bx - U * .16, Math.min(y, ground - U * 2.2) - U * .9, U * .32, ground - Math.min(y, ground - U * 2.2) + U * .2, U * .1, C.ink);
+    block(bx - U * .78, ground - U * 1.75, U * 1.56, U * 1.3, [U * .6, U * .6, U * .1, U * .1], C.yellow);
+    block(bx - U * .42, ground - U * 1.42, U * .84, U * .4, U * .1, C.ink);
+    for (const k of [-.46, .46]) wheel(bx + k * U, ground - U * .34, U * .34, x);
+    const edge = bx + dir * U * 1.0; block(Math.min(bx, edge), y - U * .3, U * 1.0, U * .6, U * .08, C.ink);
+  }
+  function flyer(x, y, p) {                             // comes from above, holds the load by its top
+    const by = y - (p.h / 2 + .95) * U, blade = Math.cos(time * 34) * U * 1.35;
+    for (const k of [-1, 1]) block(x + k * U * .8 - U * .11, by, U * .22, U * .98, 0, C.ink);
+    block(x - U * 1.2, by - U * .62, U * 2.4, U * .95, [U * .62, U * .62, U * .12, U * .12], C.white);
+    block(x - U * .34, by - U * .32, U * .68, U * .34, U * .17, C.ink);
+    block(x - U * .08, by - U * 1.0, U * .16, U * .4, 0, C.ink); block(x - Math.abs(blade), by - U * 1.12, Math.abs(blade) * 2, U * .2, U * .1, C.ink);
+  }
+  const agents = { walk: walker, lift: lifter, fly: flyer };
+
+  /** My hand: a pointing finger with its tip at x, y. */
+  function hand(x, y, press, tilt) {
+    const q = U * .42;
+    c.save(); c.translate(x, y); c.rotate(tilt); c.scale(1, 1 - press * .08);
+    const line = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1 * q, y1 * q); c.lineTo(x2 * q, y2 * q); c.lineWidth = Math.max(1.5, q * .13); c.lineCap = "round"; c.strokeStyle = C.ink; c.stroke(); };
+    block(-.75 * q, -9.7 * q, 4.1 * q, 2.5 * q, q * .35, C.ink); block(-.75 * q, -8.1 * q, 4.1 * q, .5 * q, 0, C.yellow);
+    c.save(); c.translate(-.3 * q, -4.9 * q); c.rotate(.62); block(-.6 * q, -1.4 * q, 1.2 * q, 3.4 * q, q * .6, C.white); c.restore();       // thumb
+    block(-.65 * q, -7.5 * q, 3.95 * q, 4.3 * q, q * .9, C.white);                                                                        // palm
+    block(-.65 * q, -6 * q, 1.3 * q, 6 * q, q * .65, C.white);                                                                            // finger
+    for (let i = 0; i < 3; i++) block((.68 + i * .9) * q, -5 * q, .86 * q, (2.75 - i * .28) * q, q * .43, C.white);
+    line(.65, -2.9, .65, -4.4); line(1.57, -2.9, 1.57, -4.3); line(2.47, -3.1, 2.47, -4.3);
+    c.restore();
+  }
+
+  function gate(x, open, button) {
+    const px = x + U * 4.05, py = ground - U * 1.62;
+    c.save(); c.translate(px, py); c.rotate(open * 1.5);
+    block(-U * 7.5, -U * .2, U * 7.9, U * .4, U * .2, C.white);
+    c.save(); c.translate(-U * 3.45, 0); box(c, U * 8.1, U * .4, Array(4).fill(U * .2)); c.clip();
+    for (let i = 0; i < 5; i++) { c.beginPath(); const a = (-3.6 + i * 1.75) * U; c.moveTo(a, U * .3); c.lineTo(a + U * .7, U * .3); c.lineTo(a + U * 1.05, -U * .3); c.lineTo(a + U * .35, -U * .3); c.fillStyle = C.ink; c.fill(); }
+    c.restore(); c.restore();
+    block(px - U * .34, ground - U * 2.62 + button * U * .2, U * .68, U * .6, [U * .34, U * .34, 0, 0], C.yellow);
+    block(px - U * .55, ground - U * 2.3, U * 1.1, U * 2.3, [U * .16, U * .16, 0, 0], C.ink); disc(px, py, U * .22, C.white);
+  }
+
+  /** Agents of one kind: on their way with a part, setting it down, and leaving. */
+  function carry(x, fill, kind) {
+    PARTS.forEach((p, i) => {
+      const go = seg(fill, p.t[0], p.t[1]), back = seg(fill, p.t[1] + .015, p.t[1] + .22); if (p.by !== kind || go === 0 || back === 1) return;
+      const [dx, dy] = cell(p), fly = kind === "fly", dir = kind === "lift" ? -1 : 1, off = (fly ? U * 9.5 : wide ? D * 1.8 : W * .5 + U * 5) * (1 - out(go) + back * back);
+      const mx = x + dx - (fly ? 0 : dir * off), my = deck + dy + (fly ? off : back ? 0 : -U * .14 * (1 - seg(go, .8, 1)));
+      agents[kind](mx, my, p, dir); if (fill < p.t[1]) part(p, mx, my, i === WRONG ? Math.PI + .16 : 0);
+    });
+  }
+
+  /** One cart with whatever is on it. plan, fill and fix go from 0 to 1. */
+  function build(x, plan, fill, fix, movers) {
+    cart(x);
+    const hop = fix > .8 ? Math.sin(seg(fix, .8, .92) * Math.PI) * U * .22 : 0;
+    PARTS.forEach((p, i) => {
+      const [dx, dy] = cell(p), order = [0, 1, 2, 3, 4, 5].indexOf(i);
+      if (fill < 1) frame(p, x + dx, deck + dy, pop(seg(plan, .1 + order * .15, .1 + order * .15 + .14)));
+    });
+    if (movers) carry(x, fill, "fly");                  // flyers lift their load up from behind the build
+    PARTS.forEach((p, i) => {
+      if (fill < p.t[1]) return;
+      const [dx, dy] = cell(p); let turn = 0, sx = 0, sy = 0, size = 1;
+      if (i === WRONG) {
+        const pull = smooth(seg(fix, .3, .4)) - smooth(seg(fix, .62, .7));
+        turn = mix(Math.PI + .16, TAU, smooth(seg(fix, .38, .62))); sx = pull * U * .5; sy = -pull * U * .75; size = 1 + pull * .05;
+      }
+      const land = Math.sin(seg(fill, p.t[1], p.t[1] + .05) * Math.PI) * U * .06;
+      part(p, x + dx + sx, deck + dy + sy + land - hop, turn, size);
+    });
+    if (movers) { carry(x, fill, "walk"); carry(x, fill, "lift"); }
+  }
+
+  /** Where the hand is: a list of [time, x, y, pressing], smooth in between. */
+  function handAt(t) {
+    const k = T(), s = (n, u, v) => [n * D + u * U, deck + (v - 6) * U], keys = [], add = (at, p, press = 0) => keys.push([at, p[0], p[1], press]);
+    const plan = (u) => mix(k.plan[0], k.plan[1], u), check = (u) => mix(k.check[0], k.check[1], u);
+    add(0, s(0, -1.8, .7));
+    PARTS.forEach((p, i) => { const q = s(0, p.x + p.w / 2 - 3, p.y + p.h / 2); add(plan(.085 + i * .15), [q[0], q[1] - U * .1], 0); add(plan(.125 + i * .15), q, 1); });
+    add(plan(1.1), s(0, .9, 2.9)); add(k.check[0] - 1.1, s(0, .7, 3.1));
+    const [bx, by] = [1.5, 1.5];
+    add(check(.05), s(2, -1.6, .4)); add(check(.14), s(2, -1.2, 2.6)); add(check(.22), s(2, 1.2, 4)); add(check(.3), s(2, bx, by), 1);
+    add(check(.4), s(2, bx + .5, by - .75), 1); add(check(.62), s(2, bx + .5, by - .75), 1); add(check(.7), s(2, bx, by), 1);
+    add(check(.8), s(2, 4.05, 2.9), 0); add(check(.86), s(2, 4.05, 4.65), 1); add(check(.93), s(2, 4.05, 4.65), 1); add(check(1.08), s(2, 1.4, 3));
+    add(k.rest, s(2, 1.3, 3.1)); add(k.end, s(wide ? 0 : 3, -1.8, .7));
+    let i = 0; while (i < keys.length - 2 && keys[i + 1][0] < t) i++;
+    const a = keys[i], b = keys[i + 1], e = smooth(seg(t, a[0], b[0])), turn = seg(t, check(.38), check(.62));
+    // While it turns the piece, the finger goes round with it.
+    const ring = Math.sin(turn * Math.PI) * U * .8;
+    return [mix(a[1], b[1], e) + Math.sin(turn * TAU) * ring * .7, mix(a[2], b[2], e) - Math.cos(turn * TAU) * ring * .5 + ring * .5 + Math.sin(t * 2.2) * U * .05, mix(a[3], b[3], e)];
+  }
+
+  function draw(t) {
+    const k = T(), u = (n) => seg(t, k[n][0], k[n][1]), go = seg(t, k.rest, k.end), check = u("check");
+    const opened = pop(seg(check, .9, 1)), button = seg(check, .82, .87) - seg(check, .95, 1);
+    c.clearRect(0, -lift, W, H + lift); c.save();
+    if (wide) {
+      const s = smooth(go), first = D / 2; c.translate(first, 0);
+      build(D * (s - 1), 0, 0, 0); build(D * s, u("plan"), 0, 0); build(D * (1 + s), 1, u("build"), 0, true);
+      build(D * (2 + smooth(go * 1.05) * 1.0), 1, 1, check); gate(2 * D, opened * (1 - smooth(seg(go, .72, 1))), button);
+    } else {
+      const g1 = smooth(seg(t, ...k.go1)), g2 = smooth(seg(t, ...k.go2)), at = g1 + g2, cam = at + smooth(seg(go, .2, 1));
+      c.translate(W / 2 - cam * D, 0);
+      if (go > 0) build(3 * D, 0, 0, 0);
+      build(D * (at + smooth(go) * 1.7), u("plan"), u("build"), check, true); gate(2 * D, opened, button);
+    }
+    const [x, y, press] = handAt(t); hand(x, y, press, .72); c.restore();
+    const now = t >= k.end - .6 ? 0 : t >= k.check[0] - .1 ? 2 : t >= (wide ? k.plan[1] : k.build[0]) ? 1 : 0;
+    if (now !== active) { active = now; steps.forEach((li, i) => i === now ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")); }
+  }
+  const scene = {
+    el: $("#how"), seen: false,
+    frame(dt) { time = (time + dt) % T().end; draw(time); },
+    still() { time = T().rest - .4; draw(time); },
+    resize() { if (stage.clientWidth === W && stage.clientHeight === H) return; layout(); if (calm.matches && paused) scene.still(); else draw(time); },
+  };
+  steps.forEach((li, i) => li.firstElementChild.onclick = () => {
+    time = T()[["plan", "build", "check"][i]][0]; if (paused) time = [T().plan[1], mix(...T().build, .56), T().rest - .4][i]; draw(time);
+  });
+  return scene;
+})();
+
+/* ===================================================== tabs, menu and story */
+function show(id, animate = true) {
+  const v = VIEWS[id];
+  $$("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === id));
+  $(".sub").textContent = v.sub; $("[data-main]").textContent = v.button; $("[data-main]").href = v.href; document.title = v.title;
+  const cvs = $(".cvs"); cvs.append($(`[data-cv="${id}"]`), $(`[data-cv="${id === "ios" ? "product" : "ios"}"]`));
+  $("#skills").innerHTML = v.groups.map((g) => `<li>${g}: ${GROUPS[g].join(", ")}</li>`).join("");
+  setHeadline(id, animate && !paused); heap.show(id);
+}
+let current = /[?&]ios\b/.test(location.search) ? "ios" : "product";
+$$("[data-view]").forEach((b) => b.onclick = () => {
+  if (b.dataset.view === current) return; current = b.dataset.view; show(current);
+  try { history.replaceState(null, "", current === "ios" ? "?ios" : location.pathname); } catch { /* a local file may not allow it */ }
+});
+
+const bar_ = $(".bar"), menu = $(".menu");
+const openMenu = (on) => { bar_.classList.toggle("open", on); menu.setAttribute("aria-expanded", on); };
+menu.onclick = () => openMenu(!bar_.classList.contains("open"));
+addEventListener("keydown", (e) => { if (e.key === "Escape" && bar_.classList.contains("open")) { openMenu(false); menu.focus(); } });
+addEventListener("pointerdown", (e) => { if (!bar_.contains(e.target)) openMenu(false); });
+$("#nav").addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+
+const audio = $("audio"), voice = $("[data-voice]");
+voice.onclick = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
+for (const e of ["play", "pause", "ended"]) audio.addEventListener(e, () => {
+  voice.setAttribute("aria-pressed", !audio.paused); $("path", voice).setAttribute("d", audio.paused ? "M4 1l15 9L4 19z" : "M3 1h5v18H3zM12 1h5v18h-5z");
+});
+audio.addEventListener("timeupdate", () => $(".track span").style.transform = `scaleX(${audio.duration ? audio.currentTime / audio.duration : 0})`);
+
+// The main button pulls the idea together while the pointer or the focus is on it.
+const main = $("[data-main]");
+main.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && heap.call(true)); main.addEventListener("pointerleave", () => heap.call(false));
+main.addEventListener("focus", () => main.matches(":focus-visible") && heap.call(true)); main.addEventListener("blur", () => heap.call(false));
+
+// On a wide screen the green floor belongs to the first screen; on a phone it follows it.
+const narrow = matchMedia("(max-width: 700px)"), floor = $("#floor");
+$("#floor-wide").remove();
+const settle = () => narrow.matches ? $(".hero").after(floor) : $(".hero").append(floor);
+settle();
+
+/* ==================================================================== start */
+document.fonts.load("900 100px Anybody", "Shady").catch(() => {}).then(() => {
+  setPaused(paused); scenes.push(heap, how); show(current); how.resize(); scenes.forEach((s) => seen.observe(s.el)); run();
+  let wait = 0;
+  addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => {
+    settle(); setHeadline(current, false); heap.resize(); how.resize();
+  }, 120); });
+});
+</script>
+</body>
+</html>
