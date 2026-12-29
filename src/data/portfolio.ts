@@ -176,9 +176,9 @@ export const figures = {
   title: "Numbers you can feel.",
   items: [
     {
-      before: "About",
-      value: 800,
-      unit: " ms",
+      before: "Almost",
+      value: 1,
+      unit: " second",
       what: "faster to open",
       feels: "You tap, and you wait less.",
     },
