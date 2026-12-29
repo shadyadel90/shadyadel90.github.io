@@ -324,8 +324,7 @@ export const projects: Project[] = [
     clipNote: "Design preview, sample data",
     badge: "Team project",
     demoUrl: "",
-    // Add the repository link once it is public.
-    githubUrl: "",
+    githubUrl: "https://github.com/abdullahashraf-dev/Food-Delivery",
   },
 ];
 
