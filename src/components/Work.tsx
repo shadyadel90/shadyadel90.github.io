@@ -97,8 +97,8 @@ function ProjectItem({ project }: { project: Project }) {
         {project.small !== "" && <p className="small">{project.small}</p>}
         {project.clipNote !== "" && <p className="small">{project.clipNote}</p>}
         <p className="meta">
-          <Out href={project.demoUrl} label="Demo" name={project.name} />
-          <Out href={project.githubUrl} label="GitHub" name={project.name} />
+          <Out href={project.demoUrl} label="Try it" name={project.name} />
+          <Out href={project.githubUrl} label="See the code" name={project.name} />
         </p>
       </div>
     </article>
