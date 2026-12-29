@@ -51,7 +51,7 @@ export function HeroNet() {
     const range = document.createRange();
     for (const words of hero.querySelectorAll(WORDS)) {
       range.selectNodeContents(words); // the words themselves, not their full-width box
-      zones.push(zone(range.getBoundingClientRect(), wide ? 0.3 : 0.27, wide ? 90 : 26));
+      zones.push(zone(range.getBoundingClientRect(), 0.24, wide ? 90 : 26));
     }
     for (const part of hero.querySelectorAll(PHONES)) {
       zones.push(zone(part.getBoundingClientRect(), 0, wide ? 60 : 24));
