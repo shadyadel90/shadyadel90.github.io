@@ -3,7 +3,7 @@
 ## Scope
 
 Show a GitHub link on the Food Delivery card, pointing to
-https://github.com/abdullahashraf-dev/Food-Delivery. The card's text stays the same, including
+https://github.com/shadyadel90/Food-Delivery, Shady's own copy. The card's text stays the same, including
 "Team project". The other cards do not change.
 
 ## Sprints
@@ -42,20 +42,24 @@ There is no automated test suite. The built site was compared with `main` in Chr
 
 To try it: check out the branch, run `npm ci`, then `npm run build` and `npm run preview`.
 Then run `git restore index.html`, because `npm run build` replaces that file with the source page.
-Open the link signed out of GitHub, or in a private window. Merging to `main` publishes the site.
+
+Before merging, make Shady's copy public and open the link in a private window. While the copy is
+private, visitors get a 404. Merging to `main` publishes the site.
 
 ## Analysis gap
 
-The build environment could not reach the team's repository, so nobody has confirmed here that it
-opens for a signed-out visitor. That it is public comes from the request. Safari and real phones
-were not tested.
+The build environment did not open Shady's copy. That it exists and is still private comes from
+the session working on it. Whether the copy credits the team and links the original was not
+checked. Safari and real phones were not tested.
 
 ## ADR
 
-**Decision:** link to the team's repository, not to a private copy.
+**Decision:** link to Shady's own copy, `shadyadel90/Food-Delivery`. This replaces the first
+decision, which was to link to the team's repository,
+https://github.com/abdullahashraf-dev/Food-Delivery, and not to a private copy.
 
-**Why:** it is the team's own work, so the link matches "Team project" and credits everyone.
-Visitors cannot open a private copy.
+**Why:** Shady chose to keep a copy on their own GitHub, continue the work there, and send visitors
+to it. The card still says "Team project" and "Built with a team".
 
-**Trade-off:** the team controls that repository. If it is renamed, removed or made private, the
-link can break and must be updated here.
+**Trade-off:** the link does not work for visitors until the copy is public, so the merge waits
+for that. The copy should credit the team and link the original.

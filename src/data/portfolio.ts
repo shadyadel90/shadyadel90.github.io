@@ -324,7 +324,7 @@ export const projects: Project[] = [
     clipNote: "Design preview, sample data",
     badge: "Team project",
     demoUrl: "",
-    githubUrl: "https://github.com/abdullahashraf-dev/Food-Delivery",
+    githubUrl: "https://github.com/shadyadel90/Food-Delivery",
   },
 ];
 
