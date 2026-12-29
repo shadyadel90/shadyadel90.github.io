@@ -1,6 +1,7 @@
 import { site } from "../data/portfolio";
 import { useView } from "../lib/view";
 import { CvLinks } from "./CvLinks";
+import { HeroNet } from "./HeroNet";
 import { HeroPhones } from "./HeroPhones";
 import { RoleTabs } from "./RoleTabs";
 import { VoiceIntro } from "./VoiceIntro";
@@ -26,6 +27,7 @@ export function Hero() {
         <CvLinks lead="Download my CV" />
       </div>
       <HeroPhones />
+      <HeroNet />
     </section>
   );
 }

@@ -7,6 +7,7 @@ import {
   type Project,
 } from "../data/portfolio";
 import { useSkills, useView } from "../lib/view";
+import { AiFlow } from "./AiFlow";
 import { Clip } from "./Clip";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -155,6 +156,9 @@ export function WithAi() {
             </div>
           ))}
         </dl>
+      </Reveal>
+      <Reveal className="flow">
+        <AiFlow />
       </Reveal>
     </Section>
   );

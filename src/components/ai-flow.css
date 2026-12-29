@@ -1,0 +1,74 @@
+/* ---- how a piece of work goes: jobs, agents, my check, live ---- */
+.flow {
+  margin-top: 36px;
+}
+.flow-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-media);
+}
+/* The faint grid, gone before the edges. */
+.flow-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.75;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 50% 50% / 24px 24px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 50% / 24px 24px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+.flow-panel svg,
+.flow-panel canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.flow-panel canvas {
+  pointer-events: none;
+}
+.flow-line {
+  fill: none;
+  stroke: var(--quiet);
+  stroke-opacity: 0.36;
+}
+.flow-dash {
+  stroke-dasharray: 3 5;
+  stroke-opacity: 0.55;
+}
+.flow-box {
+  fill: var(--ground);
+  stroke: var(--quiet);
+  stroke-width: 1.25;
+}
+.flow-inner {
+  fill: none;
+  stroke-opacity: 0.35;
+}
+.flow-person {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.flow-words {
+  fill: var(--text);
+  font: 500 16px var(--body);
+}
+@media (min-width: 900px) {
+  .flow {
+    margin-top: var(--column-gap);
+  }
+  .flow-panel {
+    border-radius: 20px;
+  }
+  .flow-words {
+    font-size: 17px;
+  }
+}

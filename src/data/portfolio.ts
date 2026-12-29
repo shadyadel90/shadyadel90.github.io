@@ -339,6 +339,15 @@ export const withAi = {
     "AI agents do the heavy lifting, each model where it's strongest.",
     "I check the work before it goes anywhere.",
   ],
+  /** The words in the moving picture. Five jobs, in two groups: the first two, and the rest. */
+  picture: {
+    jobs: ["Plan", "Design", "Code", "Tests", "Docs"],
+    agents: "AI agents",
+    check: "My check",
+    live: "Live",
+    /** What the picture shows, for people who don't see it. */
+    alt: "A diagram: Plan and Design, then Code, Tests and Docs, lead to the AI agents. Their work waits at a gate, My check, and I open it. Then it is Live.",
+  },
 };
 
 const beyondEngineering = {
