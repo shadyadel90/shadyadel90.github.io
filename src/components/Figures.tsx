@@ -19,7 +19,7 @@ function Count({ to }: { to: number }) {
         observer.disconnect();
         const start = performance.now();
         const step = (now: number) => {
-          const t = Math.min(1, (now - start) / DURATION);
+          const t = Math.min(1, Math.max(0, now - start) / DURATION);
           setValue(Math.round(to * (1 - (1 - t) ** 3)));
           if (t < 1) frame = requestAnimationFrame(step);
         };
