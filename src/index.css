@@ -906,6 +906,113 @@ body {
   transform: none;
 }
 
+/* A phone: the same page with less empty air. Sizes of words, films and buttons stay. */
+@media (max-width: 759px) {
+  :root {
+    --gap-section: 60px;
+  }
+  .hero {
+    padding-top: 28px;
+  }
+  .hero .actions {
+    margin-top: 24px;
+  }
+  .hero .phones {
+    margin-top: 28px;
+  }
+  .hero .voice {
+    margin-top: 28px;
+  }
+  .hero .cvs {
+    margin-top: 16px;
+  }
+  .band,
+  .hero + .band {
+    margin-top: 60px;
+    padding: 40px 0;
+  }
+  .figures {
+    gap: 28px;
+    margin: 28px 0 24px;
+  }
+  .figure-what {
+    margin-top: 6px;
+  }
+  .features,
+  .projects,
+  .jobs {
+    margin-top: 24px;
+  }
+  .features {
+    gap: 40px;
+  }
+  .projects {
+    gap: 36px;
+  }
+  .feature-text {
+    margin-top: 16px;
+  }
+  .project .eyebrow {
+    margin-top: 14px;
+  }
+  .headline {
+    margin-top: 6px;
+  }
+  .pieces {
+    margin-top: 14px;
+  }
+  .feature-meta {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .project .meta {
+    margin-top: 12px;
+  }
+  .three {
+    margin-top: 16px;
+  }
+  .three li {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+  .jobs {
+    gap: 12px;
+  }
+  .job {
+    padding: 18px 20px;
+  }
+  .job-facts {
+    gap: 4px;
+    margin-top: 12px;
+    padding: 10px 0;
+  }
+  .job-points {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .about {
+    gap: 24px;
+    margin-top: 18px;
+  }
+  .skills {
+    margin-top: 24px;
+  }
+  .contact .lead {
+    margin-top: 14px;
+  }
+  .contact .actions,
+  .contact .cvs {
+    margin-top: 24px;
+  }
+  .contact .small {
+    margin-top: 20px;
+  }
+  .footer {
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+}
+
 @media (min-width: 760px) {
   :root {
     --side: 40px;

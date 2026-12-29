@@ -342,27 +342,21 @@ export const withAi = {
   },
 };
 
+/** Only what is said nowhere else: the army and Mashrou' Siin are told in `experience`. */
 const beyondEngineering = {
   statement: [
     "I like people as much as code.",
     "Give me a hard problem. I'll take it apart, understand it, and make it better.",
   ],
   paragraphs: [
-    "I didn't start in software. I was an army officer first. It taught me to stay calm and own the result.",
-    "I like people as much as code. At Mashrou' Siin I help others find their next step.",
+    "I like people as much as code.",
     "Give me a hard problem. I'll take it apart, understand it, and make it better.",
   ],
   facts: [
-    { label: "Location", value: "Egypt" },
     {
       label: "Education",
       value: "BSc Computer Science, Kafr El-Shiekh University (2015 to 2019)",
     },
-    {
-      label: "Service",
-      value: "First Lieutenant, Egyptian Armed Forces (2019 to 2022)",
-    },
-    { label: "Community", value: "Community Manager, Mashrou' Siin" },
   ],
 };
 
@@ -391,7 +385,7 @@ export const profile: Profile = {
       period: "Nov 2024 — Present",
       highlights: [
         "A tech community of 500+ people in 5+ cities. I help run it.",
-        "I helped with 50+ workshops and meetups.",
+        "I helped with 50+ workshops and meetups, and I help others find their next step.",
         "What we made was seen 250,000+ times.",
       ],
     },
@@ -405,6 +399,7 @@ export const profile: Profile = {
         "I led about 40 people, often under pressure.",
         "I planned the work and made sure it happened on time.",
         "I trained new people.",
+        "It taught me to stay calm and own the result.",
       ],
     },
   ],

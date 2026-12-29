@@ -1,6 +1,6 @@
 /* ---- how a piece of work goes: my idea, AI helps, I check, people use it ---- */
 .flow {
-  margin-top: 36px;
+  margin-top: 20px;
 }
 .flow-panel {
   position: relative;
@@ -59,6 +59,11 @@
 }
 .flow-words.is-small {
   font-size: 15px;
+}
+@media (min-width: 760px) {
+  .flow {
+    margin-top: 36px;
+  }
 }
 @media (min-width: 900px) {
   .flow {
