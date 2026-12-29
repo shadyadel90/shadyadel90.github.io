@@ -6,11 +6,12 @@ import {
   type ProductionApp,
   type Project,
 } from "../data/portfolio";
-import { useSkills, useView } from "../lib/view";
+import { useView } from "../lib/view";
 import { AiFlow } from "./AiFlow";
 import { Clip } from "./Clip";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+import { Skills } from "./Skills";
 import { ArrowUpRight } from "./icons";
 
 function Out({ href, label, name }: { href: string; label: string; name: string }) {
@@ -127,9 +128,8 @@ export function OwnProjects() {
   );
 }
 
-/** On a phone three short lines. On a computer one panel, with the tools beside the words. */
+/** On a phone three short lines. On a computer one panel, with the tools behind a button. */
 export function WithAi() {
-  const skills = useSkills();
   return (
     <Section id="ai" title={withAi.title} wideTitle={withAi.title} className="with-ai wrap">
       <Reveal className="small-only">
@@ -148,14 +148,7 @@ export function WithAi() {
           </p>
           <p className="build-lead">{withAi.lead}</p>
         </div>
-        <dl className="tools">
-          {skills.map((group) => (
-            <div key={group.category}>
-              <dt>{group.category}</dt>
-              <dd>{group.items.join(", ")}</dd>
-            </div>
-          ))}
-        </dl>
+        <Skills list="tools" />
       </Reveal>
       <Reveal className="flow">
         <AiFlow />

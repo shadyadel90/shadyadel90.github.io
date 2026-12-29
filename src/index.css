@@ -859,7 +859,31 @@ body {
   border-top: 1px solid var(--line);
 }
 .skills {
-  margin-top: 48px;
+  margin-top: 40px;
+}
+/* One closed button. Its small angle turns when the list is open. */
+.skills-box summary {
+  height: 44px;
+  list-style: none;
+}
+.skills-box summary::-webkit-details-marker {
+  display: none;
+}
+.skills-box summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -4px 2px 0;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.skills-box[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.skills-box dl {
+  margin-top: 20px;
 }
 .contact .small {
   margin-top: 32px;
@@ -1198,7 +1222,7 @@ body {
     font-size: clamp(26px, 2.3vw, 38px);
     line-height: 1.18;
   }
-  /* how I build, and with what: one panel */
+  /* how I build: one panel. The skills open under the words, so nothing above them moves. */
   .with-ai .title,
   #about .title {
     position: absolute;
@@ -1208,10 +1232,6 @@ body {
     clip-path: inset(50%);
   }
   .build {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(44px, 6.6vw, 124px);
     padding: clamp(40px, 4.6vw, 80px) clamp(36px, 4.4vw, 76px);
     border: 1px solid var(--line);
     border-radius: 20px;
@@ -1235,10 +1255,16 @@ body {
   }
   .build-lead {
     margin-top: clamp(16px, 1.6vw, 26px);
-    max-width: 24em;
+    max-width: 36em;
     color: var(--quiet);
     font-size: clamp(17px, 1.3vw, 20px);
     text-wrap: pretty;
+  }
+  .build .skills-box {
+    margin-top: clamp(24px, 2.2vw, 36px);
+  }
+  .tools {
+    max-width: 900px;
   }
   .tools > div {
     position: relative;
