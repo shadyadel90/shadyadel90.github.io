@@ -1,0 +1,14 @@
+/*
+  The net behind the first screen. The first screen itself is not a positioned box, so
+  this one is measured against the page: edge to edge, without making it wider.
+  Its top and height are set by HeroNet.tsx.
+*/
+.hero-net {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
