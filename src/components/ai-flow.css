@@ -1,4 +1,4 @@
-/* ---- how a piece of work goes: jobs, agents, my check, live ---- */
+/* ---- how a piece of work goes: my idea, AI helps, I check, people use it ---- */
 .flow {
   margin-top: 36px;
 }
@@ -38,10 +38,6 @@
   stroke: var(--quiet);
   stroke-opacity: 0.36;
 }
-.flow-dash {
-  stroke-dasharray: 3 5;
-  stroke-opacity: 0.55;
-}
 .flow-box {
   fill: var(--ground);
   stroke: var(--quiet);
@@ -60,6 +56,9 @@
 .flow-words {
   fill: var(--text);
   font: 500 16px var(--body);
+}
+.flow-words.is-small {
+  font-size: 15px;
 }
 @media (min-width: 900px) {
   .flow {

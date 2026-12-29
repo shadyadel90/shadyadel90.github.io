@@ -332,20 +332,13 @@ export const projects: Project[] = [
 export const withAi = {
   title: "AI helps me build. The decisions are mine.",
   titleLines: ["AI helps me build.", "The decisions are mine."],
-  lead: "I plan it and design it. AI agents do the heavy lifting, and I check the work.",
-  lines: [
-    "I plan it and design it first.",
-    "AI agents do the heavy lifting, each model where it's strongest.",
-    "I check the work before it goes anywhere.",
-  ],
-  /** The words in the moving picture. Five jobs, in two groups: the first two, and the rest. */
+  lead: "I start with an idea. AI helps me make it. I check it before people use it.",
+  lines: ["I start with an idea.", "AI helps me make it.", "I check it before people use it."],
+  /** The words in the moving picture: four steps in a row. "\n" is where a long one may break. */
   picture: {
-    jobs: ["Plan", "Design", "Code", "Tests", "Docs"],
-    agents: "AI agents",
-    check: "My check",
-    live: "Live",
+    steps: ["My idea", "AI helps", "I check", "People\nuse it"],
     /** What the picture shows, for people who don't see it. */
-    alt: "A diagram: Plan and Design, then Code, Tests and Docs, lead to the AI agents. Their work waits at a gate, My check, and I open it. Then it is Live.",
+    alt: "Four steps in a row: My idea, AI helps, I check, People use it. A light goes from my idea to the AI. Then it waits at a closed gate until I check it. The gate opens, and people use it.",
   },
 };
 
