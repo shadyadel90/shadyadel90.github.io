@@ -156,14 +156,14 @@ export const site = {
   githubUrl: "https://github.com/shadyadel90",
 };
 
-/** Short spoken introduction in the hero. It is a narrator, not Shady's own voice. */
+/** Short spoken introduction in the hero, in Shady's own voice, made with AI from a recording of them. */
 export const voiceIntro = {
   /** Audio under public/. Leave "" to hide the player. */
-  file: "audio/intro.mp3",
-  length: "0:42",
+  file: "audio/my-story.mp3",
+  length: "0:54",
   label: "Hear my story",
   transcript:
-    "Open the App Store, and you'll find Shady's work. Mahmoud ElFar Market, with a full iOS performance plan. TAQA Volt, with filters that find the right charging station. And coming next, another app, moving to SwiftUI, screen by screen. Across the work, launches about eight hundred milliseconds faster, and up to eighty percent less network use. But Shady is about people, too. Curious by nature, and part of Mashrou' Siin, a tech community of more than five hundred. And before all that, the army. A first lieutenant, leading about forty people. The uniform is gone. The habit stayed: take a difficult problem, understand it deeply, and make things better.",
+    "Hi, I'm Shady, and I turn ideas into products. If you open the App Store, you'll find some of my work. There's Mahmoud ElFar Market, where I made a full performance plan for the iPhone app, and TAQA Volt, where the filters help you find the right charging station. And next, I'm moving another app to SwiftUI, one screen at a time. Across that work, apps open almost a second faster, and they use up to eighty percent less internet. But I care about people, too. I'm curious by nature, and I'm part of Mashrou' Siin, a tech community of more than five hundred. And before all of that, there was the army. I served as a first lieutenant, and I led about forty people. The uniform is gone now, but the habit stayed with me. I take a difficult problem, I try to really understand it, and then I make things better.",
 };
 
 /** The two CVs, each one press away. `file` is inside public/. */

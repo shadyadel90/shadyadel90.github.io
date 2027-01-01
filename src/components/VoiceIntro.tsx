@@ -26,7 +26,7 @@ function Track() {
   );
 }
 
-/** A narrator introduces Shady (computer made voice, and the page says so). */
+/** Shady tells their story in their own voice, made with AI from a recording of them, and the page says so. */
 export function VoiceIntro() {
   const row = useRef<HTMLDivElement>(null);
   const { open, close } = useVoice();
@@ -60,7 +60,7 @@ export function VoiceIntro() {
         <details className="voice-text">
           <summary>Read it instead</summary>
           <p>{voiceIntro.transcript}</p>
-          <p className="small">The voice is computer made.</p>
+          <p className="small">This is my own voice, made with AI.</p>
         </details>
       )}
       {open && away && (
